@@ -10,22 +10,18 @@ function Home() {
       {/* Nav */}
       <nav className="nav">
         <div className="nav-brand">
-          <div className="nav-logo">♻️</div>
-          <span className="nav-name">Waste<span>Pro</span></span>
+          <div className="nav-logo"></div>
+          <span className="nav-name">Waste</span>
         </div>
-        <span className="nav-badge">Admin Portal</span>
       </nav>
 
       {/* Hero */}
       <section className="hero-section">
-        <div className="hero-tag">
-          <span className="hero-tag-dot" />
-          Platform Aktif
-        </div>
+        
 
         <h1 className="hero-title">
           Kelola Sampah<br />
-          Lebih <em>Cerdas</em>
+          Lebih Cerdas
         </h1>
 
         <p className="hero-subtitle">
@@ -43,25 +39,10 @@ function Home() {
         </div>
 
         {/* Stats */}
-        <div className="hero-stats">
-          <div className="stat-item">
-            <span className="stat-value">100%</span>
-            <span className="stat-label">Berbasis Web</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-value">Real-time</span>
-            <span className="stat-label">Pembaruan Data</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-value">Aman</span>
-            <span className="stat-label">JWT Auth</span>
-          </div>
-        </div>
+    
       </section>
 
-      <footer className="home-footer">
-        © 2025 WastePro · Sistem Manajemen Sampah
-      </footer>
+      
     </div>
   );
 }

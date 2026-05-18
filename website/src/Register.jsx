@@ -67,8 +67,8 @@ export default function Register() {
       <div className="register-left">
         <div className="register-left-content">
           <div className="register-logo">
-            <div className="register-logo-icon">♻️</div>
-            <span className="register-logo-text">Waste<span>Pro</span></span>
+            <div className="register-logo-icon"></div>
+            <span className="register-logo-text">Waste</span>
           </div>
 
           <div className="register-hero-text">
@@ -148,7 +148,6 @@ export default function Register() {
                   required
                 />
               </div>
-              <p className="field-hint">Gunakan kombinasi huruf dan angka</p>
             </div>
 
             <div className="field">

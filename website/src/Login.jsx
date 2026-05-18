@@ -57,24 +57,22 @@ export default function Login() {
         <div className="login-left-content">
           <div className="login-logo">
             <div className="login-logo-icon"></div>
-            <span className="login-logo-text">Waste<span>Pro</span></span>
+            <span className="login-logo-text">Waste</span>
           </div>
 
           <div className="login-hero-text">
             <h2>Selamat<br />Datang <em>Kembali</em></h2>
-            <p>Kelola lokasi donasi dan kategori produk daur ulang dari satu dashboard terpadu.</p>
-
             <div className="login-features">
               <div className="login-feature">
-                <div className="login-feature-icon">📍</div>
+                <div className="login-feature-icon"></div>
                 Manajemen Lokasi Donasi
               </div>
               <div className="login-feature">
-                <div className="login-feature-icon">🗂️</div>
+                <div className="login-feature-icon"></div>
                 Kategori Produk & Kredit
               </div>
               <div className="login-feature">
-                <div className="login-feature-icon">🔒</div>
+                <div className="login-feature-icon"></div>
                 Akses Aman & Terenkripsi
               </div>
             </div>
@@ -94,7 +92,7 @@ export default function Login() {
             <div className="field">
               <label htmlFor="username">Username</label>
               <div className="field-input-wrap">
-                <span className="field-icon">👤</span>
+                <span className="field-icon"></span>
                 <input
                   type="text"
                   id="username"
@@ -110,7 +108,7 @@ export default function Login() {
             <div className="field">
               <label htmlFor="password">Password</label>
               <div className="field-input-wrap">
-                <span className="field-icon">🔑</span>
+                <span className="field-icon"></span>
                 <input
                   type="password"
                   id="password"

@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         <div className="sidebar-header">
           <div className="sidebar-logo">
             <div className="sidebar-logo-icon"></div>
-            <span className="sidebar-logo-text">Waste<span>Pro</span></span>
+            <span className="sidebar-logo-text">Waste</span>
           </div>
         </div>
 
@@ -166,10 +166,7 @@ export default function AdminDashboard() {
             <span className="breadcrumb-current">{pageInfo[activeTab].title}</span>
           </div>
           <div className="topbar-actions">
-            <div className="topbar-badge">
-              <span className="topbar-badge-dot" />
-              Sistem Aktif
-            </div>
+            
           </div>
         </header>
 

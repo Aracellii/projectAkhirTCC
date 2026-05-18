@@ -33,28 +33,6 @@ CREATE TABLE `Users` (
   UNIQUE KEY `uq_email`    (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- ============================================================
--- 2. ProductCategories
---    Jenis sampah: plastik, kertas, logam, kaca, dll.
---    credit_per_kg : kredit yang diberikan per kg untuk kategori ini
--- ============================================================
-CREATE TABLE `ProductCategories` (
-  `id`            INT(11)      NOT NULL AUTO_INCREMENT,
-  `name`          VARCHAR(100) NOT NULL,
-  `description`   TEXT,
-  `credit_per_kg` INT(11)      NOT NULL DEFAULT 0,
-  `createdAt`     DATETIME     NOT NULL,
-  `updatedAt`     DATETIME     NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_category_name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
-INSERT INTO `ProductCategories` (`id`,`name`,`description`,`credit_per_kg`,`createdAt`,`updatedAt`) VALUES
-(1, 'Plastik',  'Botol, kantong, wadah plastik', 10, NOW(), NOW()),
-(2, 'Kertas',   'Koran, kardus, majalah',         8, NOW(), NOW()),
-(3, 'Logam',    'Kaleng aluminium, besi tua',     15, NOW(), NOW()),
-(4, 'Kaca',     'Botol kaca, pecahan kaca',       12, NOW(), NOW()),
-(5, 'Elektronik','Perangkat elektronik bekas',    25, NOW(), NOW());
 
 -- ============================================================
 -- 3. Products

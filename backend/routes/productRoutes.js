@@ -9,6 +9,7 @@ router.put("/products/:id", verifyAdmin, productController.updateProduct);
 router.delete("/products/:id", verifyAdmin, productController.deleteProduct);
 
 router.get("/categories", verifyAdmin, productController.getAllCategories);
+router.get("/categories/:id", verifyAdmin, productController.getCategoryById);
 router.post("/categories", verifyAdmin, productController.createCategory);
 router.put("/categories/:id", verifyAdmin, productController.updateCategory);
 router.delete("/categories/:id", verifyAdmin, productController.deleteCategory);

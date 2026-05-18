@@ -1,4 +1,3 @@
-USER ENDPOINTS
 Base URL: http://localhost:5000/api/v1/users
 
 1. GET /api/v1/users
@@ -45,16 +44,12 @@ Base URL: http://localhost:5000/api/v1/users
 	 Deskripsi: Hapus user
 
 
-PRODUCT ENDPOINTS
-Base URL: http://localhost:5000/api/v1
-Header untuk endpoint admin: Authorization: Bearer <token_admin>
-
-1. GET /api/v1/products
+8. GET /api/v1/products
 	 Deskripsi: Ambil semua produk
 	 Header:
 	 Authorization: Bearer <token_admin>
 
-2. POST /api/v1/products
+9. POST /api/v1/products
 	 Deskripsi: Buat produk baru
 	 Header:
 	 Authorization: Bearer <token_admin>
@@ -66,7 +61,7 @@ Header untuk endpoint admin: Authorization: Bearer <token_admin>
 		 "weight_kg": 2.5
 	 }
 
-3. PUT /api/v1/products/:id
+10. PUT /api/v1/products/:id
 	 Deskripsi: Update produk
 	 Header:
 	 Authorization: Bearer <token_admin>
@@ -77,13 +72,18 @@ Header untuk endpoint admin: Authorization: Bearer <token_admin>
 		 "weight_kg": 3
 	 }
 
-4. DELETE /api/v1/products/:id
+11. DELETE /api/v1/products/:id
 	 Deskripsi: Hapus produk
 	 Header:
 	 Authorization: Bearer <token_admin>
 
 5. GET /api/v1/categories
 	 Deskripsi: Ambil semua kategori
+	 Header:
+	 Authorization: Bearer <token_admin>
+
+5.1 GET /api/v1/categories/:id
+	 Deskripsi: Ambil kategori berdasarkan ID
 	 Header:
 	 Authorization: Bearer <token_admin>
 
@@ -264,6 +264,14 @@ Gunakan token hasil login di bagian auth untuk endpoint yang membutuhkan Authori
 			"name": "Get all categories",
 			"method": "GET",
 			"endpoint": "/categories",
+			"headers": {
+				"Authorization": "Bearer <token_admin>"
+			}
+		},
+		{
+			"name": "Get category by id",
+			"method": "GET",
+			"endpoint": "/categories/1",
 			"headers": {
 				"Authorization": "Bearer <token_admin>"
 			}

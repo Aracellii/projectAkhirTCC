@@ -58,6 +58,24 @@ const updateCategory = async (req, res) => {
   }
 };
 
+const getCategoryById = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const category = await Category.findByPk(id);
+    if (!category) {
+      return res.status(404).json({ message: "Kategori tidak ditemukan" });
+    }
+
+    res.status(200).json(category);
+  } catch (error) {
+    res.status(500).json({
+      message: "Gagal memuat kategori",
+      error: error.message,
+    });
+  }
+};
+
 const deleteCategory = async (req, res) => {
   const { id } = req.params;
 
@@ -130,6 +148,7 @@ const deleteProduct = async (req, res) => {
 
 module.exports = {
   getAllCategories,
+  getCategoryById,
   createCategory,
   updateCategory,
   deleteCategory,

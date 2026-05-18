@@ -102,7 +102,7 @@ const getUserById = async (req, res) => {
 
     res.status(200).json({
       message: "User retrieved successfully",
-      data: user,x
+      data: user,
     });
 
   } catch (error) {

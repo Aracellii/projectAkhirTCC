@@ -1,8 +1,8 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
-const DonationLocation = sequelize.define(
-  "DonationLocation",
+const Machine = sequelize.define(
+  "Machine",
   {
     machine_id: {
       type: DataTypes.INTEGER,
@@ -38,4 +38,4 @@ const DonationLocation = sequelize.define(
   }
 );
 
-module.exports = DonationLocation;
+module.exports = Machine;

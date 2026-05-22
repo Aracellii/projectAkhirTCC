@@ -120,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  
+
                   const SizedBox(height: 40),
 
                   // Error banner
@@ -201,7 +201,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 12),
 
-                  
                   const SizedBox(height: 28),
 
                   // Login Button

@@ -53,8 +53,8 @@ export default function AddDonationLocation({ onLocationAdded, editingLocation, 
     try {
       setLoading(true);
       const endpoint = isEditMode
-        ? `${API_BASE_URL}/donation-locations/${editingLocation.machine_id}`
-        : `${API_BASE_URL}/donation-locations`;
+        ? `${API_BASE_URL}/machines/${editingLocation.machine_id}`
+        : `${API_BASE_URL}/machines`;
       const method = isEditMode ? 'PUT' : 'POST';
 
       const response = await fetch(endpoint, {

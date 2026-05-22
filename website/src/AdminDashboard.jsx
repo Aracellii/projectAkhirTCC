@@ -25,7 +25,7 @@ export default function AdminDashboard() {
   const fetchDonationLocations = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE_URL}/donation-locations`);
+      const response = await fetch(`${API_BASE_URL}/machines`);
       if (!response.ok) throw new Error('Failed to fetch locations');
       const data = await response.json();
       setLocations(data);
@@ -63,7 +63,7 @@ export default function AdminDashboard() {
   const handleDeleteLocation = async (id) => {
     if (!window.confirm('Yakin ingin menghapus lokasi donasi ini?')) return;
     try {
-      const response = await fetch(`${API_BASE_URL}/donation-locations/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/machines/${id}`, {
         method: 'DELETE',
         headers: getAuthHeader()
       });

@@ -3,7 +3,8 @@ const express = require("express");
 const sequelize = require("./config/database");
 const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes"); // Tambahkan ini
-const donationLocationRoutes = require("./routes/donationLocationRoutes");
+const donationRoutes = require("./routes/donationRoutes");
+const machineRoutes = require("./routes/machineRoutes");
 
 // Inisialisasi Express dan Cors
 const app = express();
@@ -22,13 +23,20 @@ app.get("/", (req, res) => {
 require("./schema/User");
 require("./schema/Category");
 require("./schema/Product");
-require("./schema/DonationLocation");
+require("./schema/Machine");
 require("./schema/Donation");
+
+const Donation = require("./schema/Donation");
+const Product = require("./schema/Product");
+
+Donation.hasMany(Product, { foreignKey: "donation_id", as: "products" });
+Product.belongsTo(Donation, { foreignKey: "donation_id", as: "donation" });
 
 // Setting Routes
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", productRoutes);
-app.use("/api/v1", donationLocationRoutes);
+app.use("/api/v1", machineRoutes);
+app.use("/api/v1", donationRoutes);
 
 // Sync Database dan Jalankan Server
 const port = process.env.PORT || 5000;

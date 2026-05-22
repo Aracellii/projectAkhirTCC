@@ -6,31 +6,67 @@ import '../api_config.dart';
 
 // ── Model ──────────────────────────────────────────────────────────────────
 
-class Product {
+class DonationProduct {
   final int? productId;
-  final int? donationId;
   final int categoryId;
-  final double weightKg;
+  final int weightKg;
 
-  const Product({
+  const DonationProduct({
     this.productId,
-    this.donationId,
     required this.categoryId,
     required this.weightKg,
   });
 
-  factory Product.fromJson(Map<String, dynamic> json) => Product(
-    productId: json['product_id'],
-    donationId: json['donation_id'],
-    categoryId: json['category_id'],
-    weightKg: double.tryParse(json['weight_kg'].toString()) ?? 0,
-  );
+  factory DonationProduct.fromJson(Map<String, dynamic> json) =>
+      DonationProduct(
+        productId: json['product_id'],
+        categoryId: json['category_id'],
+        weightKg: int.tryParse(json['weight_kg'].toString()) ?? 0,
+      );
+}
 
-  Map<String, dynamic> toJson() => {
-    'donation_id': donationId,
-    'category_id': categoryId,
-    'weight_kg': weightKg,
-  };
+class Donation {
+  final int donationId;
+  final int machineId;
+  final int totalCredit;
+  final String createdAt;
+  final List<DonationProduct> products;
+
+  const Donation({
+    required this.donationId,
+    required this.machineId,
+    required this.totalCredit,
+    required this.createdAt,
+    required this.products,
+  });
+
+  factory Donation.fromJson(Map<String, dynamic> json) => Donation(
+    donationId: json['donation_id'],
+    machineId: json['machine_id'],
+    totalCredit: json['total_credit'] ?? 0,
+    createdAt: json['createdAt'] ?? '',
+    products: (json['products'] as List? ?? [])
+        .map((e) => DonationProduct.fromJson(e))
+        .toList(),
+  );
+}
+
+class Machine {
+  final int machineId;
+  final String name;
+  final String city;
+
+  const Machine({
+    required this.machineId,
+    required this.name,
+    required this.city,
+  });
+
+  factory Machine.fromJson(Map<String, dynamic> json) => Machine(
+    machineId: json['machine_id'],
+    name: json['name'] ?? '',
+    city: json['city'] ?? '',
+  );
 }
 
 class ProductCategory {
@@ -63,8 +99,9 @@ class ProductListPage extends StatefulWidget {
 
 class _ProductListPageState extends State<ProductListPage>
     with SingleTickerProviderStateMixin {
-  List<Product> _products = [];
+  List<Donation> _donations = [];
   List<ProductCategory> _categories = [];
+  List<Machine> _machines = [];
   bool _loading = true;
   String? _error;
   late AnimationController _animCtrl;
@@ -78,8 +115,9 @@ class _ProductListPageState extends State<ProductListPage>
       duration: const Duration(milliseconds: 500),
     );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut);
-    _fetchProducts();
+    _fetchDonations();
     _fetchCategories();
+    _fetchMachines();
   }
 
   @override
@@ -93,7 +131,7 @@ class _ProductListPageState extends State<ProductListPage>
     return prefs.getString('token');
   }
 
-  Future<void> _fetchProducts() async {
+  Future<void> _fetchDonations() async {
     setState(() {
       _loading = true;
       _error = null;
@@ -101,7 +139,7 @@ class _ProductListPageState extends State<ProductListPage>
     try {
       final token = await _getToken();
       final res = await http.get(
-        Uri.parse('$apiStoreBaseUrl/products'),
+        Uri.parse('$apiStoreBaseUrl/donations'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -110,11 +148,11 @@ class _ProductListPageState extends State<ProductListPage>
       if (res.statusCode == 200) {
         final List data = jsonDecode(res.body);
         setState(() {
-          _products = data.map((e) => Product.fromJson(e)).toList();
+          _donations = data.map((e) => Donation.fromJson(e)).toList();
         });
         _animCtrl.forward(from: 0);
       } else {
-        setState(() => _error = 'Gagal memuat produk.');
+        setState(() => _error = 'Gagal memuat donasi.');
       }
     } catch (_) {
       setState(() => _error = 'Tidak dapat terhubung ke server.');
@@ -142,243 +180,103 @@ class _ProductListPageState extends State<ProductListPage>
     } catch (_) {}
   }
 
-  Future<void> _deleteProduct(int productId) async {
-    final confirm = await _showDeleteDialog();
-    if (!confirm) return;
-
+  Future<void> _fetchMachines() async {
     try {
-      final token = await _getToken();
-      final res = await http.delete(
-        Uri.parse('$apiStoreBaseUrl/products/$productId'),
-        headers: {'Authorization': 'Bearer $token'},
+      final res = await http.get(
+        Uri.parse('$apiStoreBaseUrl/machines'),
+        headers: {'Content-Type': 'application/json'},
       );
       if (res.statusCode == 200) {
-        _fetchProducts();
-        if (mounted) {
-          _showSnack('Produk berhasil dihapus', isError: false);
-        }
-      } else {
-        if (mounted) _showSnack('Gagal menghapus produk');
+        final List data = jsonDecode(res.body);
+        setState(() {
+          _machines = data.map((e) => Machine.fromJson(e)).toList();
+        });
       }
-    } catch (_) {
-      if (mounted) _showSnack('Tidak dapat terhubung ke server');
-    }
+    } catch (_) {}
   }
 
-  Future<bool> _showDeleteDialog() async {
-    return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => Dialog(
-            backgroundColor: const Color(0xFF1C1F2E),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF4D4D).withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.delete_outline_rounded,
-                      color: Color(0xFFFF6B6B),
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Hapus Produk',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Produk ini akan dihapus secara permanen. Yakin?',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xFF8A8FA8),
-                      fontSize: 13,
-                      height: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _dialogButton(
-                          label: 'Batal',
-                          onTap: () => Navigator.pop(ctx, false),
-                          isDestructive: false,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _dialogButton(
-                          label: 'Hapus',
-                          onTap: () => Navigator.pop(ctx, true),
-                          isDestructive: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ) ??
-        false;
-  }
-
-  Widget _dialogButton({
-    required String label,
-    required VoidCallback onTap,
-    required bool isDestructive,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          color: isDestructive
-              ? const Color(0xFFFF4D4D).withOpacity(0.15)
-              : const Color(0xFF2A2D3E),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDestructive
-                ? const Color(0xFFFF4D4D).withOpacity(0.4)
-                : const Color(0xFF3A3D4E),
-            width: 1,
-          ),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              color: isDestructive ? const Color(0xFFFF6B6B) : Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showSnack(String msg, {bool isError = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: isError
-            ? const Color(0xFFFF4D4D)
-            : const Color(0xFF1D9E75),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-    );
-  }
-
-  void _openForm({Product? product}) async {
+  void _openForm() async {
     final result = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => ProductFormPage(product: product)),
+      MaterialPageRoute(builder: (_) => const DonationFormPage()),
     );
-    if (result == true) _fetchProducts();
+    if (result == true) _fetchDonations();
   }
-
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0F1117),
-   appBar: AppBar(
-    backgroundColor: const Color(0xFF1C1F2E),
-    elevation: 0,
-    surfaceTintColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF1C1F2E),
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
 
-    leading: Padding(
-      padding: const EdgeInsets.only(left: 12),
-      child: GestureDetector(
-        onTap: () => Navigator.pop(context),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF2A2D3E),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: const Color(0xFF3A3D4E),
-              width: 1,
-            ),
-          ),
-          child: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Colors.white,
-            size: 16,
-          ),
-        ),
-      ),
-    ),
- 
-    titleSpacing: 8,
-    title: const Text(
-      'Donasi Saya',
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-
-    actions: [
-      Padding(
-        padding: const EdgeInsets.only(right: 12),
-        child: GestureDetector(
-          onTap: _fetchProducts,
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: const Color(0xFF2A2D3E),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: const Color(0xFF3A3D4E),
-                width: 1,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2A2D3E),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF3A3D4E), width: 1),
+              ),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+                size: 16,
               ),
             ),
-            child: const Icon(
-              Icons.refresh_rounded,
-              color: Color(0xFF8A8FA8),
-              size: 18,
-            ),
           ),
         ),
-      ),
-    ],
 
-    bottom: PreferredSize(
-      preferredSize: const Size.fromHeight(1),
-      child: Container(
-        height: 1,
-        color: const Color(0xFF2A2D3E),
+        titleSpacing: 8,
+        title: const Text(
+          'Donasi Saya',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: GestureDetector(
+              onTap: _fetchDonations,
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2A2D3E),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF3A3D4E), width: 1),
+                ),
+                child: const Icon(
+                  Icons.refresh_rounded,
+                  color: Color(0xFF8A8FA8),
+                  size: 18,
+                ),
+              ),
+            ),
+          ),
+        ],
+
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: const Color(0xFF2A2D3E)),
+        ),
       ),
-    ),
-  ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
+        onPressed: _openForm,
         backgroundColor: const Color(0xFF6C63FF),
         elevation: 0,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: const Text(
-          'Tambah',
+          'Buat Donasi',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
       ),
@@ -386,207 +284,199 @@ class _ProductListPageState extends State<ProductListPage>
     );
   }
 
- Widget _buildBody() {
-  if (_loading) {
-    return const Center(
-      child: CircularProgressIndicator(
-        color: Color(0xFF6C63FF),
-        strokeWidth: 2.5,
-      ),
-    );
-  }
+  Widget _buildBody() {
+    if (_loading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Color(0xFF6C63FF),
+          strokeWidth: 2.5,
+        ),
+      );
+    }
 
-  if (_error != null) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.wifi_off_rounded,
-            color: Color(0xFF8A8FA8),
-            size: 48,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            style: const TextStyle(
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.wifi_off_rounded,
               color: Color(0xFF8A8FA8),
-              fontSize: 14,
+              size: 48,
             ),
-          ),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: _fetchProducts,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 10,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1C1F2E),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF2A2D3E)),
-              ),
-              child: const Text(
-                'Coba Lagi',
-                style: TextStyle(
-                  color: Color(0xFF6C63FF),
-                  fontWeight: FontWeight.w600,
+            const SizedBox(height: 12),
+            Text(
+              _error!,
+              style: const TextStyle(color: Color(0xFF8A8FA8), fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: _fetchDonations,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1C1F2E),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF2A2D3E)),
+                ),
+                child: const Text(
+                  'Coba Lagi',
+                  style: TextStyle(
+                    color: Color(0xFF6C63FF),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    }
 
-  if (_products.isEmpty) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
+    if (_donations.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1C1F2E),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFF2A2D3E)),
+              ),
+              child: const Icon(
+                Icons.inventory_2_outlined,
+                color: Color(0xFF8A8FA8),
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Belum ada donasi',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Buat donasi pertama Anda dengan beberapa produk',
+              style: TextStyle(color: Color(0xFF8A8FA8), fontSize: 13),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(20),
+        itemCount: _donations.length,
+        itemBuilder: (context, index) {
+          final donation = _donations[index];
+          final machineName = _machines
+              .firstWhere(
+                (machine) => machine.machineId == donation.machineId,
+                orElse: () => const Machine(
+                  machineId: 0,
+                  name: 'Mesin Tidak Diketahui',
+                  city: '',
+                ),
+              )
+              .name;
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: const Color(0xFF1C1F2E),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0xFF2A2D3E)),
             ),
-            child: const Icon(
-              Icons.inventory_2_outlined,
-              color: Color(0xFF8A8FA8),
-              size: 32,
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Belum ada produk',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Tambahkan sampah yang ingin kamu donasikan',
-            style: TextStyle(
-              color: Color(0xFF8A8FA8),
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  return FadeTransition(
-    opacity: _fadeAnim,
-    child: ListView.builder(
-      padding: const EdgeInsets.all(20),
-      itemCount: _products.length,
-      itemBuilder: (context, index) {
-        final product = _products[index];
-        final categoryName = _categories
-                .firstWhere(
-                  (cat) => cat.categoryId == product.categoryId,
-                  orElse: () => const ProductCategory(
-                    categoryId: 0,
-                    categoryName: 'Kategori Tidak Diketahui',
-                    creditPerKg: 0,
-                  ),
-                )
-                .categoryName;
-
-        return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1C1F2E),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: const Color(0xFF2A2D3E),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      categoryName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        machineName,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
 
-              const SizedBox(height: 10),
-
-              Row(
-                children: [
-                  const Icon(
-                    Icons.scale_outlined,
+                const SizedBox(height: 10),
+                Text(
+                  '${donation.totalCredit} kredit',
+                  style: const TextStyle(
                     color: Color(0xFF8A8FA8),
-                    size: 16,
+                    fontSize: 13,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${product.weightKg} kg',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                    ),
-                  ),
+                ),
 
-                  const Spacer(),
+                const SizedBox(height: 12),
 
-                  _actionButton(
-                    icon: Icons.edit_rounded,
-                    color: const Color(0xFF6C63FF),
-                    onTap: () => _openForm(product: product),
-                  ),
-
-                  const SizedBox(width: 10),
-
-                  _actionButton(
-                    icon: Icons.delete_outline_rounded,
-                    color: const Color(0xFFFF4D4D),
-                    onTap: () => _deleteProduct(product.productId!),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    ),
-  );
-}
-
-  Widget _actionButton({
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: color.withOpacity(0.3), width: 1),
-        ),
-        child: Icon(icon, color: color, size: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: donation.products.map((item) {
+                    final categoryName = _categories
+                        .firstWhere(
+                          (cat) => cat.categoryId == item.categoryId,
+                          orElse: () => const ProductCategory(
+                            categoryId: 0,
+                            categoryName: 'Kategori Tidak Diketahui',
+                            creditPerKg: 0,
+                          ),
+                        )
+                        .categoryName;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.recycling_rounded,
+                            color: Color(0xFF8A8FA8),
+                            size: 14,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              categoryName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${item.weightKg} kg',
+                            style: const TextStyle(
+                              color: Color(0xFF8A8FA8),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -594,30 +484,39 @@ class _ProductListPageState extends State<ProductListPage>
 
 // ── Form Tambah / Edit produk ──────────────────────────────────────────────
 
-class ProductFormPage extends StatefulWidget {
-  final Product? product;
-  const ProductFormPage({super.key, this.product});
+class _DonationItem {
+  _DonationItem({this.categoryId}) : weightCtrl = TextEditingController();
 
-  @override
-  State<ProductFormPage> createState() => _ProductFormPageState();
+  int? categoryId;
+  final TextEditingController weightCtrl;
+
+  void dispose() {
+    weightCtrl.dispose();
+  }
 }
 
-class _ProductFormPageState extends State<ProductFormPage>
+class DonationFormPage extends StatefulWidget {
+  const DonationFormPage({super.key});
+
+  @override
+  State<DonationFormPage> createState() => _DonationFormPageState();
+}
+
+class _DonationFormPageState extends State<DonationFormPage>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _weightCtrl = TextEditingController();
+  final List<_DonationItem> _items = [_DonationItem()];
 
   List<ProductCategory> _categories = [];
-  int? _selectedCategoryId;
+  List<Machine> _machines = [];
+  int? _selectedMachineId;
   bool _loading = false;
-  bool _loadingCats = true;
+  bool _loadingOptions = true;
   String? _error;
 
   late AnimationController _animCtrl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
-
-  bool get _isEdit => widget.product != null;
 
   @override
   void initState() {
@@ -632,23 +531,27 @@ class _ProductFormPageState extends State<ProductFormPage>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
 
-    if (_isEdit) {
-      _weightCtrl.text = widget.product!.weightKg.toString();
-      _selectedCategoryId = widget.product!.categoryId;
-    }
-    _fetchCategories();
+    _fetchOptions();
   }
 
   @override
   void dispose() {
     _animCtrl.dispose();
-    _weightCtrl.dispose();
+    for (final item in _items) {
+      item.dispose();
+    }
     super.dispose();
   }
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('token');
+  }
+
+  Future<void> _fetchOptions() async {
+    await Future.wait([_fetchCategories(), _fetchMachines()]);
+    setState(() => _loadingOptions = false);
+    _animCtrl.forward();
   }
 
   Future<void> _fetchCategories() async {
@@ -662,58 +565,90 @@ class _ProductFormPageState extends State<ProductFormPage>
         final List data = jsonDecode(res.body);
         setState(() {
           _categories = data.map((e) => ProductCategory.fromJson(e)).toList();
-          if (!_isEdit && _categories.isNotEmpty) {
-            _selectedCategoryId = _categories.first.categoryId;
-          }
         });
       }
-    } catch (_) {
-    } finally {
-      setState(() => _loadingCats = false);
-      _animCtrl.forward();
-    }
+    } catch (_) {}
+  }
+
+  Future<void> _fetchMachines() async {
+    try {
+      final res = await http.get(
+        Uri.parse('$apiStoreBaseUrl/machines'),
+        headers: {'Content-Type': 'application/json'},
+      );
+      if (res.statusCode == 200) {
+        final List data = jsonDecode(res.body);
+        setState(() {
+          _machines = data.map((e) => Machine.fromJson(e)).toList();
+        });
+      }
+    } catch (_) {}
+  }
+
+  void _addItem() {
+    setState(() {
+      _items.add(_DonationItem());
+    });
+  }
+
+  void _removeItem(int index) {
+    if (_items.length <= 1) return;
+    setState(() {
+      _items[index].dispose();
+      _items.removeAt(index);
+    });
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    final isValid = _formKey.currentState?.validate() ?? false;
+    if (!isValid) return;
+
+    if (_selectedMachineId == null) {
+      setState(() {
+        _error = 'Pilih mesin tujuan donasi.';
+      });
+      return;
+    }
+
+    final products = _items.map((item) {
+      return {
+        'category_id': item.categoryId,
+        'weight_kg': int.tryParse(item.weightCtrl.text) ?? 0,
+      };
+    }).toList();
+
+    if (products.any((item) => item['category_id'] == null)) {
+      setState(() {
+        _error = 'Semua produk wajib memilih kategori.';
+      });
+      return;
+    }
+
     setState(() {
       _loading = true;
       _error = null;
     });
 
-    final body = jsonEncode({
-      'category_id': _selectedCategoryId,
-      'weight_kg': int.tryParse(_weightCtrl.text) ?? 0,
-    });
-
     try {
       final token = await _getToken();
-      final headers = {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      };
+      final res = await http.post(
+        Uri.parse('$apiStoreBaseUrl/donations'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'machine_id': _selectedMachineId,
+          'products': products,
+        }),
+      );
 
-      final http.Response res;
-      if (_isEdit) {
-        res = await http.put(
-          Uri.parse('$apiStoreBaseUrl/products/${widget.product!.productId}'),
-          headers: headers,
-          body: body,
-        );
-      } else {
-        res = await http.post(
-          Uri.parse('$apiStoreBaseUrl/products'),
-          headers: headers,
-          body: body,
-        );
-      }
-
-      if (res.statusCode == 200 || res.statusCode == 201) {
+      if (res.statusCode == 201) {
         if (mounted) Navigator.pop(context, true);
       } else {
         final decoded = jsonDecode(res.body);
         setState(() {
-          _error = decoded['message'] ?? 'Gagal menyimpan produk.';
+          _error = decoded['message'] ?? 'Gagal membuat donasi.';
         });
       }
     } catch (_) {
@@ -750,9 +685,9 @@ class _ProductFormPageState extends State<ProductFormPage>
             ),
           ),
         ),
-        title: Text(
-          _isEdit ? 'Edit Produk' : 'Tambah Produk',
-          style: const TextStyle(
+        title: const Text(
+          'Buat Donasi',
+          style: TextStyle(
             color: Colors.white,
             fontSize: 17,
             fontWeight: FontWeight.w700,
@@ -763,7 +698,7 @@ class _ProductFormPageState extends State<ProductFormPage>
           child: Container(height: 1, color: const Color(0xFF2A2D3E)),
         ),
       ),
-      body: _loadingCats
+      body: _loadingOptions
           ? const Center(
               child: CircularProgressIndicator(
                 color: Color(0xFF6C63FF),
@@ -781,48 +716,39 @@ class _ProductFormPageState extends State<ProductFormPage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Error
                         if (_error != null) ...[
                           _errorBanner(_error!),
                           const SizedBox(height: 20),
                         ],
 
-                        // Kategori dropdown
-                        _sectionLabel('Kategori Sampah'),
+                        _sectionLabel('Pilih Mesin'),
                         const SizedBox(height: 8),
-                        _categoryDropdown(),
+                        _machineDropdown(),
                         const SizedBox(height: 20),
-                        // Berat
-                        _sectionLabel('Estimasi Berat (kg)'),
+
+                        _sectionLabel('Produk Donasi'),
                         const SizedBox(height: 8),
-                        _inputField(
-                          controller: _weightCtrl,
-                          hint: 'Masukkan berat dalam kilogram',
-                          icon: Icons.scale_outlined,
-                          keyboardType: TextInputType.number,
-                          validator: (v) {
-                            if (v == null || v.isEmpty) {
-                              return 'Berat wajib diisi';
-                            }
-                            if (int.tryParse(v) == null) {
-                              return 'Masukkan angka yang valid';
-                            }
-                            if (int.parse(v) <= 0) {
-                              return 'Berat harus lebih dari 0';
-                            }
-                            return null;
-                          },
+                        ..._items.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final item = entry.value;
+                          return _productItemCard(index, item);
+                        }).toList(),
+
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: _addItem,
+                          icon: const Icon(Icons.add_rounded),
+                          label: const Text('Tambah Produk'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF6C63FF),
+                            side: const BorderSide(color: Color(0xFF6C63FF)),
+                          ),
                         ),
 
-                        // Kredit preview
-                        if (_selectedCategoryId != null) ...[
-                          const SizedBox(height: 16),
-                          _creditPreview(),
-                        ],
+                        const SizedBox(height: 16),
+                        _totalCreditPreview(),
 
                         const SizedBox(height: 32),
-
-                        // Submit button
                         _submitButton(),
                       ],
                     ),
@@ -868,14 +794,14 @@ class _ProductFormPageState extends State<ProductFormPage>
     ),
   );
 
-  Widget _categoryDropdown() => DropdownButtonFormField<int>(
-    value: _selectedCategoryId,
+  Widget _machineDropdown() => DropdownButtonFormField<int>(
+    value: _selectedMachineId,
     dropdownColor: const Color(0xFF1C1F2E),
     iconEnabledColor: const Color(0xFF8A8FA8),
     style: const TextStyle(color: Colors.white, fontSize: 15),
     decoration: InputDecoration(
       prefixIcon: const Icon(
-        Icons.category_outlined,
+        Icons.local_shipping_outlined,
         color: Color(0xFF8A8FA8),
         size: 20,
       ),
@@ -895,79 +821,169 @@ class _ProductFormPageState extends State<ProductFormPage>
         borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
       ),
     ),
-    items: _categories
+    items: _machines
         .map(
-          (c) => DropdownMenuItem(
-            value: c.categoryId,
-            child: Text(c.categoryName),
+          (machine) => DropdownMenuItem(
+            value: machine.machineId,
+            child: Text('${machine.name} · ${machine.city}'),
           ),
         )
         .toList(),
-    onChanged: (v) => setState(() => _selectedCategoryId = v),
-    validator: (v) => v == null ? 'Pilih kategori' : null,
+    onChanged: (value) => setState(() => _selectedMachineId = value),
+    validator: (value) => value == null ? 'Pilih mesin' : null,
   );
 
-  Widget _inputField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    int maxLines = 1,
-    TextInputType? keyboardType,
-    String? Function(String?)? validator,
-  }) => TextFormField(
-    controller: controller,
-    maxLines: maxLines,
-    keyboardType: keyboardType,
-    validator: validator,
-    style: const TextStyle(color: Colors.white, fontSize: 15),
-    cursorColor: const Color(0xFF6C63FF),
-    decoration: InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF4A4D5E), fontSize: 14),
-      prefixIcon: maxLines == 1
-          ? Icon(icon, color: const Color(0xFF8A8FA8), size: 20)
-          : null,
-      filled: true,
-      fillColor: const Color(0xFF1C1F2E),
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: maxLines > 1 ? 16 : 0,
-        vertical: 18,
-      ),
-      border: OutlineInputBorder(
+  Widget _productItemCard(int index, _DonationItem item) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C1F2E),
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+        border: Border.all(color: const Color(0xFF2A2D3E)),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF2A2D3E), width: 1.2),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFFF4D4D), width: 1.2),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFFF4D4D), width: 1.5),
-      ),
-      errorStyle: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 12),
-    ),
-  );
-
-  Widget _creditPreview() {
-    final cat = _categories.firstWhere(
-      (c) => c.categoryId == _selectedCategoryId,
-      orElse: () => const ProductCategory(
-        categoryId: 0,
-        categoryName: '',
-        creditPerKg: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Produk ${index + 1}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (_items.length > 1)
+                IconButton(
+                  onPressed: () => _removeItem(index),
+                  icon: const Icon(Icons.close_rounded),
+                  color: const Color(0xFFFF6B6B),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<int>(
+            value: item.categoryId,
+            dropdownColor: const Color(0xFF1C1F2E),
+            iconEnabledColor: const Color(0xFF8A8FA8),
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(
+                Icons.category_outlined,
+                color: Color(0xFF8A8FA8),
+                size: 18,
+              ),
+              filled: true,
+              fillColor: const Color(0xFF1C1F2E),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF2A2D3E),
+                  width: 1.2,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF6C63FF),
+                  width: 1.5,
+                ),
+              ),
+            ),
+            items: _categories
+                .map(
+                  (c) => DropdownMenuItem(
+                    value: c.categoryId,
+                    child: Text(c.categoryName),
+                  ),
+                )
+                .toList(),
+            onChanged: (value) => setState(() => item.categoryId = value),
+            validator: (value) => value == null ? 'Pilih kategori' : null,
+          ),
+          const SizedBox(height: 10),
+          TextFormField(
+            controller: item.weightCtrl,
+            keyboardType: TextInputType.number,
+            validator: (v) {
+              if (v == null || v.isEmpty) {
+                return 'Berat wajib diisi';
+              }
+              final parsed = int.tryParse(v);
+              if (parsed == null || parsed <= 0) {
+                return 'Masukkan berat yang valid';
+              }
+              return null;
+            },
+            style: const TextStyle(color: Colors.white, fontSize: 14),
+            cursorColor: const Color(0xFF6C63FF),
+            decoration: InputDecoration(
+              hintText: 'Berat (kg)',
+              hintStyle: const TextStyle(
+                color: Color(0xFF4A4D5E),
+                fontSize: 14,
+              ),
+              prefixIcon: const Icon(
+                Icons.scale_outlined,
+                color: Color(0xFF8A8FA8),
+                size: 18,
+              ),
+              filled: true,
+              fillColor: const Color(0xFF1C1F2E),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF2A2D3E),
+                  width: 1.2,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF6C63FF),
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    final weight = int.tryParse(_weightCtrl.text) ?? 0;
-    final estimated = (cat.creditPerKg * weight).toStringAsFixed(0);
+  }
+
+  Widget _totalCreditPreview() {
+    final total = _items.fold<int>(0, (sum, item) {
+      final weight = int.tryParse(item.weightCtrl.text) ?? 0;
+      final category = _categories.firstWhere(
+        (c) => c.categoryId == item.categoryId,
+        orElse: () => const ProductCategory(
+          categoryId: 0,
+          categoryName: '',
+          creditPerKg: 0,
+        ),
+      );
+      return sum + (category.creditPerKg * weight);
+    });
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -985,7 +1001,7 @@ class _ProductFormPageState extends State<ProductFormPage>
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '${cat.creditPerKg} kredit/kg · estimasi $estimated kredit',
+              'Estimasi total kredit: $total',
               style: const TextStyle(color: Color(0xFF9D96FF), fontSize: 13),
             ),
           ),
@@ -1029,9 +1045,9 @@ class _ProductFormPageState extends State<ProductFormPage>
                   color: Color(0xFF6C63FF),
                 ),
               )
-            : Text(
-                _isEdit ? 'Simpan Perubahan' : 'Tambah Produk',
-                style: const TextStyle(
+            : const Text(
+                'Kirim Donasi',
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

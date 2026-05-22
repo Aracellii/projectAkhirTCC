@@ -5,6 +5,7 @@ const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes"); // Tambahkan ini
 const donationRoutes = require("./routes/donationRoutes");
 const machineRoutes = require("./routes/machineRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
 
 // Inisialisasi Express dan Cors
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", productRoutes);
 app.use("/api/v1", machineRoutes);
 app.use("/api/v1", donationRoutes);
+app.use("/api/v1", categoryRoutes);
 
 // Sync Database dan Jalankan Server
 const port = process.env.PORT || 5000;

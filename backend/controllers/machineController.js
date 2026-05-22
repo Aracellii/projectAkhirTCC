@@ -1,4 +1,41 @@
+const path = require("path");
+const fs = require("fs/promises");
+const QRCode = require("qrcode");
 const machineModel = require("../models/machineModels");
+
+const buildMachinePayload = (input, fallback = {}) => ({
+  name: input.name || fallback.name,
+  address: input.address || fallback.address,
+  city: input.city || fallback.city,
+  latitude: input.latitude !== undefined ? input.latitude : fallback.latitude,
+  longitude: input.longitude !== undefined ? input.longitude : fallback.longitude,
+  is_active: input.is_active !== undefined ? input.is_active : fallback.is_active,
+});
+
+const buildQrPayload = (machine) => ({
+  machine_id: machine.machine_id,
+  name: machine.name,
+  address: machine.address,
+  city: machine.city,
+  latitude: machine.latitude,
+  longitude: machine.longitude,
+  is_active: machine.is_active,
+});
+
+const generateQrForMachine = async (machine) => {
+  const qrDir = path.join(__dirname, "..", "qr");
+  await fs.mkdir(qrDir, { recursive: true });
+
+  const qrFilename = `machine_${machine.machine_id}.png`;
+  const qrFilePath = path.join(qrDir, qrFilename);
+
+  await QRCode.toFile(qrFilePath, JSON.stringify(buildQrPayload(machine)), {
+    type: "png",
+    errorCorrectionLevel: "M",
+  });
+
+  return `qr/${qrFilename}`;
+};
 
 const getAllMachines = async (req, res) => {
   try {
@@ -10,7 +47,7 @@ const getAllMachines = async (req, res) => {
 };
 
 const createMachine = async (req, res) => {
-  const { name, address, city, latitude, longitude, is_active } = req.body;
+  const { name, address, city } = req.body;
 
   if (!name || !address || !city) {
     return res
@@ -20,14 +57,18 @@ const createMachine = async (req, res) => {
 
   try {
     const newMachine = await machineModel.create({
-      name,
-      address,
-      city,
-      latitude: latitude || null,
-      longitude: longitude || null,
-      is_active: is_active !== undefined ? is_active : true,
+      ...buildMachinePayload(req.body),
+      latitude: req.body.latitude || null,
+      longitude: req.body.longitude || null,
+      is_active: req.body.is_active !== undefined ? req.body.is_active : true,
     });
-    res.status(201).json(newMachine);
+
+    const qrFile = await generateQrForMachine(newMachine);
+
+    res.status(201).json({
+      machine: newMachine,
+      qr_file: qrFile,
+    });
   } catch (error) {
     res.status(400).json({
       message: "Gagal menyimpan data mesin",
@@ -38,22 +79,14 @@ const createMachine = async (req, res) => {
 
 const updateMachine = async (req, res) => {
   const { id } = req.params;
-  const { name, address, city, latitude, longitude, is_active } = req.body;
-
   try {
     const machine = await machineModel.findById(id);
     if (!machine) {
       return res.status(404).json({ message: "Mesin tidak ditemukan" });
     }
 
-    await machineModel.updateById(id, {
-      name: name || machine.name,
-      address: address || machine.address,
-      city: city || machine.city,
-      latitude: latitude !== undefined ? latitude : machine.latitude,
-      longitude: longitude !== undefined ? longitude : machine.longitude,
-      is_active: is_active !== undefined ? is_active : machine.is_active,
-    });
+    const payload = buildMachinePayload(req.body, machine);
+    await machineModel.updateById(id, payload);
 
     const updatedMachine = await machineModel.findById(id);
     res.status(200).json(updatedMachine);

@@ -42,6 +42,7 @@ class _LoginPageState extends State<LoginPage> {
         final token = body['token'];
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('token', token);
+        await prefs.setString('username', _usernameController.text.trim());
         if (mounted) Navigator.pushReplacementNamed(context, '/home');
       } else {
         setState(() {

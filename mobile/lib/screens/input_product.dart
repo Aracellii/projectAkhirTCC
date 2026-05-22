@@ -7,51 +7,47 @@ import '../api_config.dart';
 // ── Model ──────────────────────────────────────────────────────────────────
 
 class Product {
-  final int? id;
+  final int? productId;
+  final int? donationId;
   final int categoryId;
-  final String name;
-  final String description;
   final double weightKg;
 
   const Product({
-    this.id,
+    this.productId,
+    this.donationId,
     required this.categoryId,
-    required this.name,
-    required this.description,
     required this.weightKg,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
-    id: json['id'],
+    productId: json['product_id'],
+    donationId: json['donation_id'],
     categoryId: json['category_id'],
-    name: json['name'],
-    description: json['description'] ?? '',
     weightKg: double.tryParse(json['weight_kg'].toString()) ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
+    'donation_id': donationId,
     'category_id': categoryId,
-    'name': name,
-    'description': description,
     'weight_kg': weightKg,
   };
 }
 
 class ProductCategory {
-  final int id;
-  final String name;
+  final int categoryId;
+  final String categoryName;
   final int creditPerKg;
 
   const ProductCategory({
-    required this.id,
-    required this.name,
+    required this.categoryId,
+    required this.categoryName,
     required this.creditPerKg,
   });
 
   factory ProductCategory.fromJson(Map<String, dynamic> json) =>
       ProductCategory(
-        id: json['id'],
-        name: json['name'],
+        categoryId: json['category_id'],
+        categoryName: json['category_name'],
         creditPerKg: json['credit_per_kg'] ?? 0,
       );
 }
@@ -68,6 +64,7 @@ class ProductListPage extends StatefulWidget {
 class _ProductListPageState extends State<ProductListPage>
     with SingleTickerProviderStateMixin {
   List<Product> _products = [];
+  List<ProductCategory> _categories = [];
   bool _loading = true;
   String? _error;
   late AnimationController _animCtrl;
@@ -82,6 +79,7 @@ class _ProductListPageState extends State<ProductListPage>
     );
     _fadeAnim = CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut);
     _fetchProducts();
+    _fetchCategories();
   }
 
   @override
@@ -125,14 +123,33 @@ class _ProductListPageState extends State<ProductListPage>
     }
   }
 
-  Future<void> _deleteProduct(int id) async {
+  Future<void> _fetchCategories() async {
+    try {
+      final token = await _getToken();
+      final res = await http.get(
+        Uri.parse('$apiStoreBaseUrl/categories'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      if (res.statusCode == 200) {
+        final List data = jsonDecode(res.body);
+        setState(() {
+          _categories = data.map((e) => ProductCategory.fromJson(e)).toList();
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _deleteProduct(int productId) async {
     final confirm = await _showDeleteDialog();
     if (!confirm) return;
 
     try {
       final token = await _getToken();
       final res = await http.delete(
-        Uri.parse('$apiStoreBaseUrl/products/$id'),
+        Uri.parse('$apiStoreBaseUrl/products/$productId'),
         headers: {'Authorization': 'Bearer $token'},
       );
       if (res.statusCode == 200) {
@@ -472,6 +489,16 @@ class _ProductListPageState extends State<ProductListPage>
       itemCount: _products.length,
       itemBuilder: (context, index) {
         final product = _products[index];
+        final categoryName = _categories
+                .firstWhere(
+                  (cat) => cat.categoryId == product.categoryId,
+                  orElse: () => const ProductCategory(
+                    categoryId: 0,
+                    categoryName: 'Kategori Tidak Diketahui',
+                    creditPerKg: 0,
+                  ),
+                )
+                .categoryName;
 
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
@@ -490,28 +517,18 @@ class _ProductListPageState extends State<ProductListPage>
                 children: [
                   Expanded(
                     child: Text(
-                      product.name,
+                      categoryName,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),              
+                  ),
                 ],
               ),
 
               const SizedBox(height: 10),
-
-              Text(
-                product.description,
-                style: const TextStyle(
-                  color: Color(0xFF8A8FA8),
-                  fontSize: 13,
-                ),
-              ),
-
-              const SizedBox(height: 12),
 
               Row(
                 children: [
@@ -542,7 +559,7 @@ class _ProductListPageState extends State<ProductListPage>
                   _actionButton(
                     icon: Icons.delete_outline_rounded,
                     color: const Color(0xFFFF4D4D),
-                    onTap: () => _deleteProduct(product.id!),
+                    onTap: () => _deleteProduct(product.productId!),
                   ),
                 ],
               ),
@@ -588,8 +605,6 @@ class ProductFormPage extends StatefulWidget {
 class _ProductFormPageState extends State<ProductFormPage>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _nameCtrl = TextEditingController();
-  final _descCtrl = TextEditingController();
   final _weightCtrl = TextEditingController();
 
   List<ProductCategory> _categories = [];
@@ -618,8 +633,6 @@ class _ProductFormPageState extends State<ProductFormPage>
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
 
     if (_isEdit) {
-      _nameCtrl.text = widget.product!.name;
-      _descCtrl.text = widget.product!.description;
       _weightCtrl.text = widget.product!.weightKg.toString();
       _selectedCategoryId = widget.product!.categoryId;
     }
@@ -629,8 +642,6 @@ class _ProductFormPageState extends State<ProductFormPage>
   @override
   void dispose() {
     _animCtrl.dispose();
-    _nameCtrl.dispose();
-    _descCtrl.dispose();
     _weightCtrl.dispose();
     super.dispose();
   }
@@ -652,7 +663,7 @@ class _ProductFormPageState extends State<ProductFormPage>
         setState(() {
           _categories = data.map((e) => ProductCategory.fromJson(e)).toList();
           if (!_isEdit && _categories.isNotEmpty) {
-            _selectedCategoryId = _categories.first.id;
+            _selectedCategoryId = _categories.first.categoryId;
           }
         });
       }
@@ -672,9 +683,7 @@ class _ProductFormPageState extends State<ProductFormPage>
 
     final body = jsonEncode({
       'category_id': _selectedCategoryId,
-      'name': _nameCtrl.text.trim(),
-      'description': _descCtrl.text.trim(),
-      'weight_kg': double.tryParse(_weightCtrl.text) ?? 0,
+      'weight_kg': int.tryParse(_weightCtrl.text) ?? 0,
     });
 
     try {
@@ -687,7 +696,7 @@ class _ProductFormPageState extends State<ProductFormPage>
       final http.Response res;
       if (_isEdit) {
         res = await http.put(
-          Uri.parse('$apiStoreBaseUrl/products/${widget.product!.id}'),
+          Uri.parse('$apiStoreBaseUrl/products/${widget.product!.productId}'),
           headers: headers,
           body: body,
         );
@@ -783,31 +792,6 @@ class _ProductFormPageState extends State<ProductFormPage>
                         const SizedBox(height: 8),
                         _categoryDropdown(),
                         const SizedBox(height: 20),
-
-                        // Nama produk
-                        _sectionLabel('Nama Produk'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _nameCtrl,
-                          hint: 'Masukkan nama produk ',
-                          icon: Icons.inventory_2_outlined,
-                          validator: (v) => (v == null || v.isEmpty)
-                              ? 'Nama produk wajib diisi'
-                              : null,
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Deskripsi
-                        _sectionLabel('Deskripsi'),
-                        const SizedBox(height: 8),
-                        _inputField(
-                          controller: _descCtrl,
-                          hint: 'Deskripsi produk (opsional)',
-                          icon: Icons.notes_rounded,
-                          maxLines: 3,
-                        ),
-                        const SizedBox(height: 20),
-
                         // Berat
                         _sectionLabel('Estimasi Berat (kg)'),
                         const SizedBox(height: 8),
@@ -815,17 +799,15 @@ class _ProductFormPageState extends State<ProductFormPage>
                           controller: _weightCtrl,
                           hint: 'Masukkan berat dalam kilogram',
                           icon: Icons.scale_outlined,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
+                          keyboardType: TextInputType.number,
                           validator: (v) {
                             if (v == null || v.isEmpty) {
                               return 'Berat wajib diisi';
                             }
-                            if (double.tryParse(v) == null) {
+                            if (int.tryParse(v) == null) {
                               return 'Masukkan angka yang valid';
                             }
-                            if (double.parse(v) <= 0) {
+                            if (int.parse(v) <= 0) {
                               return 'Berat harus lebih dari 0';
                             }
                             return null;
@@ -914,7 +896,12 @@ class _ProductFormPageState extends State<ProductFormPage>
       ),
     ),
     items: _categories
-        .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+        .map(
+          (c) => DropdownMenuItem(
+            value: c.categoryId,
+            child: Text(c.categoryName),
+          ),
+        )
         .toList(),
     onChanged: (v) => setState(() => _selectedCategoryId = v),
     validator: (v) => v == null ? 'Pilih kategori' : null,
@@ -972,10 +959,14 @@ class _ProductFormPageState extends State<ProductFormPage>
 
   Widget _creditPreview() {
     final cat = _categories.firstWhere(
-      (c) => c.id == _selectedCategoryId,
-      orElse: () => const ProductCategory(id: 0, name: '', creditPerKg: 0),
+      (c) => c.categoryId == _selectedCategoryId,
+      orElse: () => const ProductCategory(
+        categoryId: 0,
+        categoryName: '',
+        creditPerKg: 0,
+      ),
     );
-    final weight = double.tryParse(_weightCtrl.text) ?? 0;
+    final weight = int.tryParse(_weightCtrl.text) ?? 0;
     final estimated = (cat.creditPerKg * weight).toStringAsFixed(0);
 
     return Container(

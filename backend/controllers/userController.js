@@ -37,7 +37,13 @@ const createUser = async (req, res) => {
     const newUser = await userModel.create({ username, email, password: hashed });
     res.status(201).json({
       message: "User created successfully",
-      data: { id: newUser.id, username: newUser.username, email: newUser.email },
+      data: {
+        user_id: newUser.user_id,
+        username: newUser.username,
+        email: newUser.email,
+        roles: newUser.roles,
+        credit: newUser.credit,
+      },
     });
   } catch (error) {
     res.status(400).json({
@@ -61,8 +67,22 @@ const register = async (req, res) => {
       });
     }
     const hashed = await bcrypt.hash(password, 10);
-    const newUser = await userModel.create({ username, email, password: hashed, roles: "admin" });
-    res.status(201).json({ message: "Registered", data: { id: newUser.id, username: newUser.username, email: newUser.email, roles: newUser.roles } });
+    const newUser = await userModel.create({
+      username,
+      email,
+      password: hashed,
+      roles: "admin",
+    });
+    res.status(201).json({
+      message: "Registered",
+      data: {
+        user_id: newUser.user_id,
+        username: newUser.username,
+        email: newUser.email,
+        roles: newUser.roles,
+        credit: newUser.credit,
+      },
+    });
   } catch (error) {
     res.status(400).json({ message: "Register error", error: error.message });
   }
@@ -81,7 +101,11 @@ const login = async (req, res) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ message: "Invalid credentials" });
 
-    const token = jwt.sign({ id: user.id, username: user.username, roles: user.roles }, process.env.JWT_SECRET || "secret", { expiresIn: "1d" });
+    const token = jwt.sign(
+      { user_id: user.user_id, username: user.username, roles: user.roles },
+      process.env.JWT_SECRET || "secret",
+      { expiresIn: "1d" }
+    );
     res.status(200).json({ message: "Login successful", token, roles: user.roles });
   } catch (error) {
     res.status(500).json({ message: "Login error", error: error.message });

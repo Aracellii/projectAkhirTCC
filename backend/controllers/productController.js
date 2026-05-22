@@ -12,16 +12,17 @@ const getAllCategories = async (req, res) => {
 };
 
 const createCategory = async (req, res) => {
-  const { name, credit_per_kg } = req.body;
+  const { category_name, name, credit_per_kg } = req.body;
+  const resolvedName = category_name || name;
 
   // Validasi
-  if (!name) {
+  if (!resolvedName) {
     return res.status(400).json({ message: "Nama kategori harus diisi" });
   }
 
   try {
     const newCategory = await Category.create({
-      name,
+      category_name: resolvedName,
       credit_per_kg: credit_per_kg || 0,
     });
     res.status(201).json(newCategory);
@@ -35,7 +36,8 @@ const createCategory = async (req, res) => {
 
 const updateCategory = async (req, res) => {
   const { id } = req.params;
-  const { name, credit_per_kg } = req.body;
+  const { category_name, name, credit_per_kg } = req.body;
+  const resolvedName = category_name || name;
 
   try {
     const category = await Category.findByPk(id);
@@ -44,7 +46,7 @@ const updateCategory = async (req, res) => {
     }
 
     await category.update({
-      name: name || category.name,
+      category_name: resolvedName || category.category_name,
       credit_per_kg:
         credit_per_kg !== undefined ? credit_per_kg : category.credit_per_kg,
     });
@@ -97,7 +99,7 @@ const deleteCategory = async (req, res) => {
 
 const getAllProducts = async (req, res) => {
   try {
-    const products = await productModel.findAll(req.user.id);
+    const products = await productModel.findAll();
     res.status(200).json(products);
   } catch (error) {
     res.status(500).json({ message: "Error retrieving products", error: error.message });
@@ -105,16 +107,15 @@ const getAllProducts = async (req, res) => {
 };
 
 const createProduct = async (req, res) => {
-  const { category_id, name, description, weight_kg } = req.body;
-  const user_id = req.user.id;
+  const { donation_id, category_id, weight_kg } = req.body;
+  if (!category_id || weight_kg === undefined) {
+    return res.status(400).json({ message: "category_id dan weight_kg wajib diisi" });
+  }
   try {
     const newProduct = await productModel.create({
-      user_id,
+      donation_id: donation_id || null,
       category_id,
-      name,
-      description,
       weight_kg,
-      status: "pending",
     });
     res.status(201).json(newProduct);
   } catch (error) {

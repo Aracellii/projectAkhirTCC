@@ -1,9 +1,7 @@
 const Product = require("../schema/Product");
 
-const findAll = async (user_id) => {
-  const whereClause = user_id ? { user_id } : {};
+const findAll = async () => {
   return await Product.findAll({
-    where: whereClause,
     order: [["createdAt", "DESC"]],
   });
 };
@@ -18,13 +16,13 @@ const findById = async (id) => {
 
 const updateById = async (id, productData) => {
   return await Product.update(productData, {
-    where: { id: id },
+    where: { product_id: id },
   });
 };
 
 const deleteById = async (id) => {
   return await Product.destroy({
-    where: { id: id },
+    where: { product_id: id },
   });
 };
 

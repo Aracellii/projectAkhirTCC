@@ -68,7 +68,7 @@ export default function AdminDashboard() {
         headers: getAuthHeader()
       });
       if (!response.ok) throw new Error('Failed to delete');
-      if (editingLocation?.id === id) {
+      if (editingLocation?.machine_id === id) {
         setEditingLocation(null);
       }
       fetchDonationLocations();
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
         throw new Error(data.message || 'Gagal menghapus kategori');
       }
 
-      if (editingCategory?.id === id) {
+      if (editingCategory?.category_id === id) {
         setEditingCategory(null);
       }
 
@@ -183,7 +183,7 @@ export default function AdminDashboard() {
               <div className="card">
                 <div className="card-header">
                   <span className="card-title">
-                    {editingLocation ? `Edit Lokasi #${editingLocation.id}` : 'Tambah Lokasi Baru'}
+                    {editingLocation ? `Edit Lokasi #${editingLocation.machine_id}` : 'Tambah Lokasi Baru'}
                   </span>
                 </div>
                 <div className="card-body">
@@ -215,7 +215,7 @@ export default function AdminDashboard() {
                   ) : (
                     <div className="items-list">
                       {locations.map(loc => (
-                        <div key={loc.id} className="item-card">
+                        <div key={loc.machine_id} className="item-card">
                           <div className="item-card-header">
                             <span className="item-name">{loc.name}</span>
                             <span className={`item-badge ${loc.is_active ? 'badge-active' : 'badge-inactive'}`}>
@@ -239,7 +239,7 @@ export default function AdminDashboard() {
                             <button className="btn-edit" onClick={() => handleEditLocation(loc)}>
                                Edit
                             </button>
-                            <button className="btn-delete" onClick={() => handleDeleteLocation(loc.id)}>
+                             <button className="btn-delete" onClick={() => handleDeleteLocation(loc.machine_id)}>
                                Hapus
                             </button>
                           </div>
@@ -258,7 +258,7 @@ export default function AdminDashboard() {
               <div className="card">
                 <div className="card-header">
                   <span className="card-title">
-                    {editingCategory ? `Edit Kategori #${editingCategory.id}` : 'Tambah Kategori Baru'}
+                    {editingCategory ? `Edit Kategori #${editingCategory.category_id}` : 'Tambah Kategori Baru'}
                   </span>
                 </div>
                 <div className="card-body">
@@ -290,9 +290,9 @@ export default function AdminDashboard() {
                   ) : (
                     <div className="items-list">
                       {categories.map(cat => (
-                        <div key={cat.id} className="item-card">
+                        <div key={cat.category_id} className="item-card">
                           <div className="item-card-header">
-                            <span className="item-name">{cat.name}</span>
+                            <span className="item-name">{cat.category_name}</span>
                           </div>
                           <div className="category-credits">
                             <div className="credit-pill">
@@ -304,7 +304,7 @@ export default function AdminDashboard() {
                             <button className="btn-edit" onClick={() => handleEditCategory(cat)}>
                               Edit
                             </button>
-                            <button className="btn-delete" onClick={() => handleDeleteCategory(cat.id)}>
+                            <button className="btn-delete" onClick={() => handleDeleteCategory(cat.category_id)}>
                               Hapus
                             </button>
                           </div>

@@ -2,7 +2,7 @@ const User = require("../schema/User");
 
 const findAll = async () => {
   return await User.findAll({
-    attributes: ["id", "username", "email", "roles"],
+    attributes: ["user_id", "username", "email", "roles", "credit"],
   });
 };
 
@@ -12,7 +12,7 @@ const create = async (userData) => {
 
 const findById = async (id) => {
   return await User.findByPk(id, {
-    attributes: ["id", "username", "email", "roles"],
+    attributes: ["user_id", "username", "email", "roles", "credit"],
   });
 }
 
@@ -23,7 +23,7 @@ const findByUsername = async (username) => {
 const updateById = async (id, userData) => {
   return await User.update(userData, {
     where: {
-      id: id,
+      user_id: id,
     },
   });
 }
@@ -31,7 +31,7 @@ const updateById = async (id, userData) => {
 const deleteById = async (id) => {
   return await User.destroy({
     where: {
-      id: id,
+      user_id: id,
     },
   });
 }

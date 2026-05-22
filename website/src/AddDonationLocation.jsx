@@ -8,7 +8,7 @@ export default function AddDonationLocation({ onLocationAdded, editingLocation, 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const API_BASE_URL = 'http://localhost:5000/api/v1';
-  const isEditMode = Boolean(editingLocation?.id);
+  const isEditMode = Boolean(editingLocation?.machine_id);
 
   useEffect(() => {
     if (!editingLocation) {
@@ -53,7 +53,7 @@ export default function AddDonationLocation({ onLocationAdded, editingLocation, 
     try {
       setLoading(true);
       const endpoint = isEditMode
-        ? `${API_BASE_URL}/donation-locations/${editingLocation.id}`
+        ? `${API_BASE_URL}/donation-locations/${editingLocation.machine_id}`
         : `${API_BASE_URL}/donation-locations`;
       const method = isEditMode ? 'PUT' : 'POST';
 

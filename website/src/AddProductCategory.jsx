@@ -2,20 +2,20 @@ import { useEffect, useState } from 'react';
 import './AddProductCategory.css';
 
 export default function AddProductCategory({ onCategoryAdded, editingCategory, onCancelEdit }) {
-  const [formData, setFormData] = useState({ name: '', credit_per_kg: '' });
+  const [formData, setFormData] = useState({ category_name: '', credit_per_kg: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const API_BASE_URL = 'http://localhost:5000/api/v1';
-  const isEditMode = Boolean(editingCategory?.id);
+  const isEditMode = Boolean(editingCategory?.category_id);
 
   useEffect(() => {
     if (!editingCategory) {
-      setFormData({ name: '', credit_per_kg: '' });
+      setFormData({ category_name: '', credit_per_kg: '' });
       return;
     }
 
     setFormData({
-      name: editingCategory.name || '',
+      category_name: editingCategory.category_name || '',
       credit_per_kg: editingCategory.credit_per_kg ?? '',
     });
   }, [editingCategory]);
@@ -33,14 +33,14 @@ export default function AddProductCategory({ onCategoryAdded, editingCategory, o
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name) {
+    if (!formData.category_name) {
       setError('Nama kategori harus diisi');
       return;
     }
     try {
       setLoading(true);
       const endpoint = isEditMode
-        ? `${API_BASE_URL}/categories/${editingCategory.id}`
+        ? `${API_BASE_URL}/categories/${editingCategory.category_id}`
         : `${API_BASE_URL}/categories`;
       const method = isEditMode ? 'PUT' : 'POST';
 
@@ -48,7 +48,7 @@ export default function AddProductCategory({ onCategoryAdded, editingCategory, o
         method,
         headers: getAuthHeader(),
         body: JSON.stringify({
-          name: formData.name,
+          category_name: formData.category_name,
           credit_per_kg: formData.credit_per_kg ? parseInt(formData.credit_per_kg) : 0
         })
       });
@@ -56,7 +56,7 @@ export default function AddProductCategory({ onCategoryAdded, editingCategory, o
         const data = await response.json();
         throw new Error(data.message || 'Gagal menyimpan kategori');
       }
-      setFormData({ name: '', credit_per_kg: '' });
+      setFormData({ category_name: '', credit_per_kg: '' });
       if (isEditMode) {
         onCancelEdit();
       }
@@ -72,7 +72,7 @@ export default function AddProductCategory({ onCategoryAdded, editingCategory, o
     <form onSubmit={handleSubmit}>
       {isEditMode && (
         <div className="form-mode-banner">
-          <span>Edit kategori {editingCategory.name}</span>
+          <span>Edit kategori {editingCategory.category_name}</span>
           <button type="button" className="form-cancel-btn" onClick={onCancelEdit}>
             Batal Edit
           </button>
@@ -84,8 +84,8 @@ export default function AddProductCategory({ onCategoryAdded, editingCategory, o
         <input
           type="text"
           id="cat-name"
-          name="name"
-          value={formData.name}
+          name="category_name"
+          value={formData.category_name}
           onChange={handleChange}
           required
         />

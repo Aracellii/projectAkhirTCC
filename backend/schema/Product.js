@@ -1,31 +1,31 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
-const Product = sequelize.define("Product", {
-  user_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
+const Product = sequelize.define(
+  "Product",
+  {
+    product_id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    donation_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    category_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    weight_kg: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
   },
-  category_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-  },
-  name: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-  description: {
-    type: DataTypes.TEXT,
-    allowNull: true,
-  },
-  weight_kg: {
-    type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
-  },
-  status: {
-    type: DataTypes.ENUM("pending", "approved", "rejected", "donated"),
-    defaultValue: "pending",
-  },
-});
+  {
+    tableName: "Products",
+    timestamps: true,
+  }
+);
 
 module.exports = Product;                                                                                                                     

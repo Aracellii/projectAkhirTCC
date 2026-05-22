@@ -4,7 +4,6 @@ const sequelize = require("./config/database");
 const userRoutes = require("./routes/userRoutes");
 const productRoutes = require("./routes/productRoutes"); // Tambahkan ini
 const donationLocationRoutes = require("./routes/donationLocationRoutes");
-const Category = require("./schema/Category");
 
 // Inisialisasi Express dan Cors
 const app = express();
@@ -21,9 +20,10 @@ app.get("/", (req, res) => {
 
 // Setting Schema (Agar Sequelize generate tabel)
 require("./schema/User");
-require("./schema/Category"); 
+require("./schema/Category");
 require("./schema/Product");
-require("./schema/DonationLocation");  
+require("./schema/DonationLocation");
+require("./schema/Donation");
 
 // Setting Routes
 app.use("/api/v1/users", userRoutes);

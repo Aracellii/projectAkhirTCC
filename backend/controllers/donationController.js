@@ -43,6 +43,9 @@ const createDonation = async (req, res) => {
     if (!machine) {
       return res.status(404).json({ message: "Mesin tidak ditemukan" });
     }
+    if (!machine.is_active) {
+      return res.status(400).json({ message: "Mesin tidak aktif" });
+    }
 
     const categoryIds = [...new Set(products.map((p) => p.category_id))];
     const categories = await Category.findAll({

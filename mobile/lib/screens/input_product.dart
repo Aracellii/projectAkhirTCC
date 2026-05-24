@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api_config.dart';
 
@@ -55,17 +57,22 @@ class Machine {
   final int machineId;
   final String name;
   final String city;
+  final bool isActive;
 
   const Machine({
     required this.machineId,
     required this.name,
     required this.city,
+    required this.isActive,
   });
 
   factory Machine.fromJson(Map<String, dynamic> json) => Machine(
     machineId: json['machine_id'],
     name: json['name'] ?? '',
     city: json['city'] ?? '',
+    isActive: json['is_active'] == null
+        ? true
+        : (json['is_active'] == true || json['is_active'] == 1),
   );
 }
 
@@ -198,7 +205,7 @@ class _ProductListPageState extends State<ProductListPage>
   void _openForm() async {
     final result = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => const DonationFormPage()),
+      MaterialPageRoute(builder: (_) => const DonationFormPage(autoScan: true)),
     );
     if (result == true) _fetchDonations();
   }
@@ -388,6 +395,7 @@ class _ProductListPageState extends State<ProductListPage>
                   machineId: 0,
                   name: 'Mesin Tidak Diketahui',
                   city: '',
+                  isActive: false,
                 ),
               )
               .name;
@@ -496,7 +504,9 @@ class _DonationItem {
 }
 
 class DonationFormPage extends StatefulWidget {
-  const DonationFormPage({super.key});
+  final bool autoScan;
+
+  const DonationFormPage({super.key, this.autoScan = false});
 
   @override
   State<DonationFormPage> createState() => _DonationFormPageState();
@@ -510,6 +520,10 @@ class _DonationFormPageState extends State<DonationFormPage>
   List<ProductCategory> _categories = [];
   List<Machine> _machines = [];
   int? _selectedMachineId;
+  Machine? _scannedMachine;
+  final MobileScannerController _scannerController =
+      MobileScannerController();
+  bool _isScanning = false;
   bool _loading = false;
   bool _loadingOptions = true;
   String? _error;
@@ -531,16 +545,30 @@ class _DonationFormPageState extends State<DonationFormPage>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
 
+    if (widget.autoScan) {
+      if (_isScannerSupported) {
+        _isScanning = true;
+      } else {
+        _error = 'Scanner QR hanya tersedia di Android/iOS.';
+      }
+    }
+
     _fetchOptions();
   }
 
   @override
   void dispose() {
     _animCtrl.dispose();
+    _scannerController.dispose();
     for (final item in _items) {
       item.dispose();
     }
     super.dispose();
+  }
+
+  bool get _isScannerSupported {
+    return defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   Future<String?> _getToken() async {
@@ -580,9 +608,91 @@ class _DonationFormPageState extends State<DonationFormPage>
         final List data = jsonDecode(res.body);
         setState(() {
           _machines = data.map((e) => Machine.fromJson(e)).toList();
+          if (_selectedMachineId != null) {
+            _scannedMachine = _findMachineById(_selectedMachineId!);
+          }
         });
       }
     } catch (_) {}
+  }
+
+  Machine? _findMachineById(int machineId) {
+    for (final machine in _machines) {
+      if (machine.machineId == machineId) return machine;
+    }
+    return null;
+  }
+
+  void _scanMachineQr() {
+    if (!_isScannerSupported) {
+      setState(() {
+        _error = 'Scanner QR hanya tersedia di Android/iOS.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isScanning = true;
+      _error = null;
+    });
+  }
+
+  int? _parseMachineId(String raw) {
+    final directId = int.tryParse(raw.trim());
+    if (directId != null) return directId;
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['machine_id'] != null) {
+        return int.tryParse(decoded['machine_id'].toString());
+      }
+    } catch (_) {}
+
+    return null;
+  }
+
+  void _handleScannedMachineId(int machineId) {
+    final machine = _findMachineById(machineId);
+    if (machine == null) {
+      setState(() {
+        _selectedMachineId = null;
+        _scannedMachine = null;
+        _error = 'Mesin tidak ditemukan.';
+        _isScanning = false;
+      });
+      return;
+    }
+
+    if (!machine.isActive) {
+      setState(() {
+        _selectedMachineId = null;
+        _scannedMachine = null;
+        _error = 'Mesin tidak aktif.';
+        _isScanning = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _selectedMachineId = machineId;
+      _scannedMachine = machine;
+      _error = null;
+      _isScanning = false;
+    });
+  }
+
+  void _onScannerDetect(BarcodeCapture capture) {
+    if (!_isScanning) return;
+    final raw = capture.barcodes.first.rawValue;
+    if (raw == null || raw.isEmpty) return;
+
+    final machineId = _parseMachineId(raw);
+    if (machineId == null) {
+      setState(() => _error = 'QR tidak valid. Coba scan ulang.');
+      return;
+    }
+
+    _handleScannedMachineId(machineId);
   }
 
   void _addItem() {
@@ -605,7 +715,7 @@ class _DonationFormPageState extends State<DonationFormPage>
 
     if (_selectedMachineId == null) {
       setState(() {
-        _error = 'Pilih mesin tujuan donasi.';
+        _error = 'Scan QR mesin dulu.';
       });
       return;
     }
@@ -660,6 +770,8 @@ class _DonationFormPageState extends State<DonationFormPage>
 
   @override
   Widget build(BuildContext context) {
+    final bool hasValidScan = _selectedMachineId != null;
+
     return Scaffold(
       backgroundColor: const Color(0xFF0F1117),
       appBar: AppBar(
@@ -721,35 +833,41 @@ class _DonationFormPageState extends State<DonationFormPage>
                           const SizedBox(height: 20),
                         ],
 
-                        _sectionLabel('Pilih Mesin'),
+                        _sectionLabel('Scan QR Mesin'),
                         const SizedBox(height: 8),
-                        _machineDropdown(),
+                        _machineScannerCard(),
                         const SizedBox(height: 20),
 
                         _sectionLabel('Produk Donasi'),
                         const SizedBox(height: 8),
-                        ..._items.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final item = entry.value;
-                          return _productItemCard(index, item);
-                        }).toList(),
+                        if (!hasValidScan)
+                          _scanRequiredNotice()
+                        else ...[
+                          ..._items.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final item = entry.value;
+                            return _productItemCard(index, item);
+                          }).toList(),
 
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          onPressed: _addItem,
-                          icon: const Icon(Icons.add_rounded),
-                          label: const Text('Tambah Produk'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF6C63FF),
-                            side: const BorderSide(color: Color(0xFF6C63FF)),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: _addItem,
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Tambah Produk'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF6C63FF),
+                              side: const BorderSide(
+                                color: Color(0xFF6C63FF),
+                              ),
+                            ),
                           ),
-                        ),
 
-                        const SizedBox(height: 16),
-                        _totalCreditPreview(),
+                          const SizedBox(height: 16),
+                          _totalCreditPreview(),
 
-                        const SizedBox(height: 32),
-                        _submitButton(),
+                          const SizedBox(height: 32),
+                          _submitButton(),
+                        ],
                       ],
                     ),
                   ),
@@ -794,44 +912,121 @@ class _DonationFormPageState extends State<DonationFormPage>
     ),
   );
 
-  Widget _machineDropdown() => DropdownButtonFormField<int>(
-    value: _selectedMachineId,
-    dropdownColor: const Color(0xFF1C1F2E),
-    iconEnabledColor: const Color(0xFF8A8FA8),
-    style: const TextStyle(color: Colors.white, fontSize: 15),
-    decoration: InputDecoration(
-      prefixIcon: const Icon(
-        Icons.local_shipping_outlined,
-        color: Color(0xFF8A8FA8),
-        size: 20,
-      ),
-      filled: true,
-      fillColor: const Color(0xFF1C1F2E),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF2A2D3E), width: 1.2),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
-      ),
+  Widget _scanRequiredNotice() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: const Color(0xFF1C1F2E),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: const Color(0xFF2A2D3E)),
     ),
-    items: _machines
-        .map(
-          (machine) => DropdownMenuItem(
-            value: machine.machineId,
-            child: Text('${machine.name} · ${machine.city}'),
+    child: Row(
+      children: const [
+        Icon(
+          Icons.qr_code_rounded,
+          color: Color(0xFF8A8FA8),
+          size: 18,
+        ),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Scan QR mesin yang valid dulu untuk mengisi produk.',
+            style: TextStyle(color: Color(0xFF8A8FA8), fontSize: 13),
           ),
-        )
-        .toList(),
-    onChanged: (value) => setState(() => _selectedMachineId = value),
-    validator: (value) => value == null ? 'Pilih mesin' : null,
+        ),
+      ],
+    ),
   );
+
+  Widget _machineScannerCard() {
+    final machine = _scannedMachine;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _scanMachineQr,
+          icon: const Icon(Icons.qr_code_scanner_rounded),
+          label: Text(_isScanning ? 'Scanning...' : 'Scan QR Mesin'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF6C63FF),
+            side: const BorderSide(color: Color(0xFF6C63FF)),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_isScanning)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              height: 260,
+              child: MobileScanner(
+                controller: _scannerController,
+                onDetect: _onScannerDetect,
+              ),
+            ),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1C1F2E),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFF2A2D3E)),
+            ),
+            child: machine == null
+                ? const Text(
+                    'Belum ada mesin dipilih. Scan QR di mesin untuk lanjut.',
+                    style: TextStyle(color: Color(0xFF8A8FA8), fontSize: 13),
+                  )
+                : Row(
+                    children: [
+                      const Icon(
+                        Icons.local_shipping_outlined,
+                        color: Color(0xFF8A8FA8),
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              machine.name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'ID ${machine.machineId} · ${machine.city}',
+                              style: const TextStyle(
+                                color: Color(0xFF8A8FA8),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        if (_isScanning) ...[
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => setState(() => _isScanning = false),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF8A8FA8),
+              side: const BorderSide(color: Color(0xFF2A2D3E)),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            child: const Text('Batal'),
+          ),
+        ],
+      ],
+    );
+  }
 
   Widget _productItemCard(int index, _DonationItem item) {
     return Container(
@@ -1058,3 +1253,4 @@ class _DonationFormPageState extends State<DonationFormPage>
     ),
   );
 }
+

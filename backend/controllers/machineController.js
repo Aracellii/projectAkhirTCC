@@ -14,12 +14,8 @@ const buildMachinePayload = (input, fallback = {}) => ({
 
 const buildQrPayload = (machine) => ({
   machine_id: machine.machine_id,
-  name: machine.name,
-  address: machine.address,
-  city: machine.city,
-  latitude: machine.latitude,
-  longitude: machine.longitude,
-  is_active: machine.is_active,
+  machine_status: machine.is_active ? "active" : "inactive",
+  is_active: !!machine.is_active,
 });
 
 const generateQrForMachine = async (machine) => {

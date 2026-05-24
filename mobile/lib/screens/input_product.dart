@@ -521,8 +521,7 @@ class _DonationFormPageState extends State<DonationFormPage>
   List<Machine> _machines = [];
   int? _selectedMachineId;
   Machine? _scannedMachine;
-  final MobileScannerController _scannerController =
-      MobileScannerController();
+  final MobileScannerController _scannerController = MobileScannerController();
   bool _isScanning = false;
   bool _loading = false;
   bool _loadingOptions = true;
@@ -856,9 +855,7 @@ class _DonationFormPageState extends State<DonationFormPage>
                             label: const Text('Tambah Produk'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: const Color(0xFF6C63FF),
-                              side: const BorderSide(
-                                color: Color(0xFF6C63FF),
-                              ),
+                              side: const BorderSide(color: Color(0xFF6C63FF)),
                             ),
                           ),
 
@@ -921,11 +918,7 @@ class _DonationFormPageState extends State<DonationFormPage>
     ),
     child: Row(
       children: const [
-        Icon(
-          Icons.qr_code_rounded,
-          color: Color(0xFF8A8FA8),
-          size: 18,
-        ),
+        Icon(Icons.qr_code_rounded, color: Color(0xFF8A8FA8), size: 18),
         SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -1253,4 +1246,3 @@ class _DonationFormPageState extends State<DonationFormPage>
     ),
   );
 }
-

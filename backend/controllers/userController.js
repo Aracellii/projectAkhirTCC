@@ -19,8 +19,9 @@ const getAllUsers = async (req, res) => {
 };
 
 const createUser = async (req, res) => {
-
-  const { username, email, password } = req.body;
+  const { username, email, password, source } = req.body;
+  const normalizedSource = typeof source === "string" ? source.toLowerCase() : "";
+  const allowedSources = ["mobile", "web"];
 
   const existingUser = await userModel.findByUsername(username);
   if (existingUser) {
@@ -32,9 +33,14 @@ const createUser = async (req, res) => {
     return res.status(400).json({ message: "Password is required" });
   }
 
+  if (!allowedSources.includes(normalizedSource)) {
+    return res.status(400).json({ message: "source must be 'mobile' or 'web'" });
+  }
+
   try {
     const hashed = await bcrypt.hash(password, 10);
-    const newUser = await userModel.create({ username, email, password: hashed });
+    const roles = normalizedSource === "web" ? "admin" : "user";
+    const newUser = await userModel.create({ username, email, password: hashed, roles });
     res.status(201).json({
       message: "User created successfully",
       data: {
@@ -50,41 +56,6 @@ const createUser = async (req, res) => {
       message: "Validation error",
       error: error.message,
     });
-  }
-};
-
-const register = async (req, res) => {
-  const { username, email, password } = req.body;
-  if (!username || !email || !password) {
-    return res.status(400).json({ message: "username, email and password required" });
-  }
-  try {
-    const existingUser = await userModel.findByUsername(username);
-
-    if (existingUser) {
-      return res.status(400).json({
-        message: "Username already exists"
-      });
-    }
-    const hashed = await bcrypt.hash(password, 10);
-    const newUser = await userModel.create({
-      username,
-      email,
-      password: hashed,
-      roles: "admin",
-    });
-    res.status(201).json({
-      message: "Registered",
-      data: {
-        user_id: newUser.user_id,
-        username: newUser.username,
-        email: newUser.email,
-        roles: newUser.roles,
-        credit: newUser.credit,
-      },
-    });
-  } catch (error) {
-    res.status(400).json({ message: "Register error", error: error.message });
   }
 };
 
@@ -192,7 +163,6 @@ const deleteUser = async (req, res) => {
 module.exports = {
   getAllUsers,
   createUser,
-  register,
   login,
   getUserById,
   updateUser,

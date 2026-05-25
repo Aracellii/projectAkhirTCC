@@ -1,0 +1,321 @@
+API Endpoint List (ProjectAkhir)
+Base URL: http://<host>:5000
+Auth Header (protected routes): Authorization: Bearer <JWT>
+
+1) Health
+- GET /
+  Input: none
+  Output (text): API Waste Management is Running...
+
+2) Users (base: /api/v1/users)
+- GET /api/v1/users
+  Auth: none
+  Input: none
+  Output (JSON):
+  {
+    "message": "Users retrieved successfully",
+    "data": [
+      {
+        "user_id": 1,
+        "username": "admin",
+        "email": "admin@mail.com",
+        "roles": "admin",
+        "credit": 0,
+        "createdAt": "2026-05-22T06:43:50.000Z",
+        "updatedAt": "2026-05-22T06:43:50.000Z"
+      }
+    ]
+  }
+
+- GET /api/v1/users/:id
+  Auth: none
+  Input (path): id
+  Output (JSON):
+  {
+    "message": "User retrieved successfully",
+    "data": {
+      "user_id": 1,
+      "username": "admin",
+      "email": "admin@mail.com",
+      "roles": "admin",
+      "credit": 0,
+      "createdAt": "2026-05-22T06:43:50.000Z",
+      "updatedAt": "2026-05-22T06:43:50.000Z"
+    }
+  }
+
+- POST /api/v1/users
+  Auth: none
+  Input (JSON):
+  {
+    "username": "user1",
+    "email": "user1@mail.com",
+    "password": "secret",
+    "source": "mobile"
+  }
+  Output (JSON):
+  {
+    "message": "User created successfully",
+    "data": {
+      "user_id": 2,
+      "username": "user1",
+      "email": "user1@mail.com",
+      "roles": "user",
+      "credit": 0
+    }
+  }
+
+- POST /api/v1/users/login
+  Auth: none
+  Input (JSON):
+  {
+    "username": "admin",
+    "password": "secret"
+  }
+  Output (JSON):
+  {
+    "message": "Login successful",
+    "token": "<JWT>",
+    "roles": "admin"
+  }
+
+- PUT /api/v1/users/:id
+  Auth: none
+  Input (path): id
+  Input (JSON):
+   
+  Output (JSON):
+  {
+    "message": "User updated successfully",
+    "data": {
+      "user_id": 2,
+      "username": "user1",
+      "email": "user1@newmail.com",
+      "roles": "user",
+      "credit": 0,
+      "createdAt": "2026-05-22T06:43:50.000Z",
+      "updatedAt": "2026-05-24T03:00:00.000Z"
+    }
+  }
+
+- DELETE /api/v1/users/:id
+  Auth: none
+  Input (path): id
+  Output (JSON):
+  {
+    "message": "User deleted successfully",
+    "data": 1
+  }
+
+3) Categories (base: /api/v1/categories)
+- GET /api/v1/categories
+  Auth: verifyToken
+  Input: none
+  Output (JSON):
+  [
+    {
+      "category_id": 1,
+      "category_name": "Plastik",
+      "credit_per_kg": 10,
+      "createdAt": "2026-05-14T04:19:31.000Z",
+      "updatedAt": "2026-05-14T04:19:31.000Z"
+    }
+  ]
+
+- GET /api/v1/categories/:id
+  Auth: verifyToken
+  Input (path): id
+  Output (JSON):
+  {
+    "category_id": 1,
+    "category_name": "Plastik",
+    "credit_per_kg": 10,
+    "createdAt": "2026-05-14T04:19:31.000Z",
+    "updatedAt": "2026-05-14T04:19:31.000Z"
+  }
+
+- POST /api/v1/categories
+  Auth: verifyAdmin
+  Input (JSON):
+  {
+    "category_name": "Kertas",
+    "credit_per_kg": 8
+  }
+  Output (JSON):
+  {
+    "category_id": 2,
+    "category_name": "Kertas",
+    "credit_per_kg": 8,
+    "createdAt": "2026-05-24T03:00:00.000Z",
+    "updatedAt": "2026-05-24T03:00:00.000Z"
+  }
+
+- PUT /api/v1/categories/:id
+  Auth: verifyAdmin
+  Input (path): id
+  Input (JSON):
+  {
+    "category_name": "Kertas Bekas",
+    "credit_per_kg": 9
+  }
+  Output (JSON):
+  {
+    "category_id": 2,
+    "category_name": "Kertas Bekas",
+    "credit_per_kg": 9,
+    "createdAt": "2026-05-24T03:00:00.000Z",
+    "updatedAt": "2026-05-24T03:05:00.000Z"
+  }
+
+- DELETE /api/v1/categories/:id
+  Auth: verifyAdmin
+  Input (path): id
+  Output (JSON):
+  {
+    "message": "Kategori berhasil dihapus"
+  }
+
+4) Machines (base: /api/v1/machines)
+- GET /api/v1/machines
+  Auth: none
+  Input: none
+  Output (JSON):
+  [
+    {
+      "machine_id": 1,
+      "name": "Drop Point Malioboro",
+      "address": "Jl. Malioboro No.1",
+      "city": "Yogyakarta",
+      "latitude": null,
+      "longitude": null,
+      "is_active": true,
+      "createdAt": "2026-05-14T04:19:31.000Z",
+      "updatedAt": "2026-05-14T04:19:31.000Z"
+    }
+  ]
+
+- POST /api/v1/machines
+  Auth: verifyAdmin
+  Input (JSON):
+  {
+    "name": "Drop Point Malioboro",
+    "address": "Jl. Malioboro No.1",
+    "city": "Yogyakarta",
+    "latitude": null,
+    "longitude": null,
+    "is_active": true
+  }
+  Output (JSON):
+  {
+    "machine": {
+      "machine_id": 1,
+      "name": "Drop Point Malioboro",
+      "address": "Jl. Malioboro No.1",
+      "city": "Yogyakarta",
+      "latitude": null,
+      "longitude": null,
+      "is_active": true,
+      "createdAt": "2026-05-14T04:19:31.000Z",
+      "updatedAt": "2026-05-14T04:19:31.000Z"
+    },
+    "qr_file": "qr/machine_1.png"
+  }
+
+- PUT /api/v1/machines/:id
+  Auth: verifyAdmin
+  Input (path): id
+  Input (JSON):
+  {
+    "name": "Drop Point Sleman",
+    "address": "Jl. Kaliurang KM 5",
+    "city": "Sleman",
+    "latitude": null,
+    "longitude": null,
+    "is_active": true
+  }
+  Output (JSON):
+  {
+    "machine_id": 2,
+    "name": "Drop Point Sleman",
+    "address": "Jl. Kaliurang KM 5",
+    "city": "Sleman",
+    "latitude": null,
+    "longitude": null,
+    "is_active": true,
+    "createdAt": "2026-05-14T04:19:31.000Z",
+    "updatedAt": "2026-05-24T03:15:00.000Z"
+  }
+
+- DELETE /api/v1/machines/:id
+  Auth: verifyAdmin
+  Input (path): id
+  Output (JSON):
+  {
+    "message": "Mesin berhasil dihapus"
+  }
+
+6) Donations (base: /api/v1/donations)
+- GET /api/v1/donations
+  Auth: verifyToken
+  Input: none
+  Output (JSON):
+  [
+    {
+      "donation_id": 1,
+      "user_id": 1,
+      "machine_id": 1,
+      "total_credit": 20,
+      "createdAt": "2026-05-24T03:20:00.000Z",
+      "updatedAt": "2026-05-24T03:20:00.000Z",
+      "products": [
+        {
+          "product_id": 10,
+          "donation_id": 1,
+          "category_id": 1,
+          "weight_kg": 2,
+          "createdAt": "2026-05-24T03:20:00.000Z",
+          "updatedAt": "2026-05-24T03:20:00.000Z"
+        }
+      ]
+    }
+  ]
+
+- POST /api/v1/donations
+  Auth: verifyToken
+  Input (JSON):
+  {
+    "machine_id": 1,
+    "products": [
+      {
+        "category_id": 1,
+        "weight_kg": 2
+      }
+    ]
+  }
+  Output (JSON):
+  {
+    "donation_id": 1,
+    "user_id": 1,
+    "machine_id": 1,
+    "total_credit": 20,
+    "createdAt": "2026-05-24T03:20:00.000Z",
+    "updatedAt": "2026-05-24T03:20:00.000Z",
+    "products": [
+      {
+        "product_id": 10,
+        "donation_id": 1,
+        "category_id": 1,
+        "weight_kg": 2,
+        "createdAt": "2026-05-24T03:20:00.000Z",
+        "updatedAt": "2026-05-24T03:20:00.000Z"
+      }
+    ]
+  }
+  Notes: rejects inactive or missing machine, invalid categories, or invalid product weights.
+
+Field Notes
+- user: user_id, username, email, roles, credit, createdAt, updatedAt
+- category: category_id, category_name, credit_per_kg, createdAt, updatedAt
+- product: product_id, donation_id, category_id, weight_kg, createdAt, updatedAt
+- machine: machine_id, name, address, city, latitude, longitude, is_active, createdAt, updatedAt
+- donation: donation_id, user_id, machine_id, total_credit, createdAt, updatedAt, products

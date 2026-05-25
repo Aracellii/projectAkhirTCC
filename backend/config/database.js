@@ -12,4 +12,4 @@ const sequelize = new Sequelize(
   }
 );
 
-module.exports = sequelize;//tes
+module.exports = sequelize;

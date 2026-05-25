@@ -26,7 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
       _error = null;
     });
 
-    final url = Uri.parse('$apiBaseUrl/register');
+    final url = Uri.parse(apiBaseUrl);
     try {
       final res = await http.post(
         url,

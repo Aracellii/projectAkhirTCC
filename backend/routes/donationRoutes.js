@@ -5,6 +5,7 @@ const { verifyToken } = require("../middleware/authMiddleware");
 
 router.get("/donations", verifyToken, donationController.getMyDonations);
 router.get("/donations/users/:id/products",verifyToken,donationController.getProductsByUserId);
+router.get("/donations/recent", verifyToken, donationController.getRecentDonations);
 router.post("/donations", verifyToken, donationController.createDonation);
 
 module.exports = router;

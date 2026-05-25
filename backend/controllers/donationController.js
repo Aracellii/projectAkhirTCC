@@ -144,8 +144,29 @@ const createDonation = async (req, res) => {
   }
 };
 
+const getRecentDonations = async (req, res) => {
+  const userId = req.user ? req.user.user_id : null;
+
+  try {
+    const recentDonations = await donationModel.findAllByUser(userId, {
+      limit: 2 
+    });
+
+    res.status(200).json({
+      message: "Recent donations retrieved successfully",
+      data: recentDonations,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error retrieving recent donations",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getMyDonations,
   createDonation,
   getProductsByUserId,
+  getRecentDonations,
 };

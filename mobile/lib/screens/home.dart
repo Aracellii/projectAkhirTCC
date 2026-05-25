@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../api_config.dart'; 
+import '../api_config.dart';
 import '../models/dashboard_summary_model.dart';
 
 class HomePage extends StatefulWidget {
@@ -13,47 +13,64 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  DashboardSummaryModel? _summary; 
+  DashboardSummaryModel? _summary;
   bool _isLoading = true;
+  List<dynamic> recentDonations = [];
+  bool isLoadingDonations = true;
 
   @override
   void initState() {
     super.initState();
-    _fetchSummaryData();
+    _loadDashboardData();
   }
 
-  // ── RE-FETCH DATA LANGSUNG DARI ENDPOINT SUMMARY BACKEND ──────────────────
-  Future<void> _fetchSummaryData() async {
+  Future<void> _loadDashboardData() async {
     if (!mounted) return;
-    setState(() => _isLoading = true);
-    
+    setState(() {
+      _isLoading = true;
+      isLoadingDonations = true;
+    });
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
+      final results = await Future.wait([
+        http.get(
+          Uri.parse('$apiStoreBaseUrl/users/summary'),
+          headers: {'Authorization': 'Bearer $token'},
+        ),
+        http.get(
+          Uri.parse('$apiStoreBaseUrl/donations/recent'),
+          headers: {'Authorization': 'Bearer $token'},
+        ),
+      ]);
 
-      final res = await http.get(
-        Uri.parse('$apiStoreBaseUrl/users/summary'), 
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      );
+      final summaryRes = results[0];
+      final donationRes = results[1];
 
-      if (res.statusCode == 200) {
-        final Map<String, dynamic> responseBody = jsonDecode(res.body);
+      if (summaryRes.statusCode == 200) {
+        final body = jsonDecode(summaryRes.body);
         if (mounted) {
-          setState(() {
-            _summary = DashboardSummaryModel.fromJson(responseBody['data']);
-          });
+          setState(
+            () => _summary = DashboardSummaryModel.fromJson(body['data']),
+          );
         }
-      } else {
-        debugPrint('Gagal memuat summary server. Status: ${res.statusCode}');
+      }
+
+      if (donationRes.statusCode == 200) {
+        final body = jsonDecode(donationRes.body);
+        if (mounted) {
+          setState(() => recentDonations = body['data'] ?? []);
+        }
       }
     } catch (e) {
-      debugPrint('Error mengambil data dashboard summary: $e');
+      debugPrint('Error memuat data dashboard: $e');
     } finally {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+          isLoadingDonations = false;
+        });
       }
     }
   }
@@ -145,7 +162,10 @@ class _HomePageState extends State<HomePage> {
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.primary.withOpacity(0.15), width: 1),
+                  border: Border.all(
+                    color: colorScheme.primary.withOpacity(0.15),
+                    width: 1,
+                  ),
                 ),
                 child: Icon(
                   Icons.logout_rounded,
@@ -165,26 +185,24 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
       body: RefreshIndicator(
-        onRefresh: _fetchSummaryData,
+        onRefresh: _loadDashboardData,
         color: colorScheme.primary,
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(), 
+          physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ----------------------------------------------------
-                // 1. STATISTIK UTAMA
-                // ----------------------------------------------------
+                // 1. STATISTIK UTAMA (TOTAL SETOR & SALDO E-WALLET)
                 Row(
                   children: [
                     Expanded(
                       child: _buildStatCard(
                         context,
                         title: 'Total Setor',
-                        value: _isLoading || _summary == null 
-                            ? '...' 
+                        value: _isLoading || _summary == null
+                            ? '...'
                             : '${_summary!.totalWeight.toStringAsFixed(1)} Kg',
                         icon: Icons.delete_sweep_rounded,
                         iconColor: colorScheme.secondary,
@@ -195,8 +213,8 @@ class _HomePageState extends State<HomePage> {
                       child: _buildStatCard(
                         context,
                         title: 'Saldo E-Wallet',
-                        value: _isLoading || _summary == null 
-                            ? '...' 
+                        value: _isLoading || _summary == null
+                            ? '...'
                             : 'Rp ${_summary!.totalBalance}',
                         icon: Icons.account_balance_wallet_rounded,
                         iconColor: colorScheme.primary,
@@ -216,14 +234,15 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 12),
 
-                // ----------------------------------------------------
-                // 2. TOMBOL AKSI SCANNINNG DAN LOKASI MESIN
-                // ----------------------------------------------------
+                // TOMBOL AKSI SCANNINNG DAN LOKASI MESIN
                 _buildFeatureButton(
                   title: 'Setoran Saya',
                   subtitle: 'Sampah yang sudah Anda setor ke mesin',
                   icon: Icons.inventory_2_rounded,
-                  gradientColors: [colorScheme.primary, const Color(0xFF4FB3F6)],
+                  gradientColors: [
+                    colorScheme.primary,
+                    const Color(0xFF4FB3F6),
+                  ],
                   onTap: () => Navigator.pushNamed(context, '/products'),
                 ),
                 const SizedBox(height: 16),
@@ -235,10 +254,7 @@ class _HomePageState extends State<HomePage> {
                   onTap: () => Navigator.pushNamed(context, '/find-machine'),
                 ),
                 const SizedBox(height: 32),
-
-                // ----------------------------------------------------
-                // 3. RIWAYAT SETORAN SAMPAH TERAKHIR
-                // ----------------------------------------------------
+                // AKTIVITAS SETORAN TERAKHIR
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -251,7 +267,8 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => Navigator.pushNamed(context, '/transactions'),
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/products'),
                       child: Text(
                         'Lihat Semua',
                         style: TextStyle(
@@ -265,23 +282,70 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 12),
 
-                _buildRecentTrackingItem(
-                  context,
-                  title: 'Botol Plastik PET (Mesin #04)',
-                  amount: '+Rp 4.500',
-                  date: 'Hari ini, 10:15',
-                  isEarning: true,
-                  icon: Icons.add_circle_outline_rounded,
-                ),
-                const SizedBox(height: 12),
-                _buildRecentTrackingItem(
-                  context,
-                  title: 'Kaleng Aluminium (Mesin #01)',
-                  amount: '+Rp 7.000',
-                  date: 'Kemarin, 16:45',
-                  isEarning: true,
-                  icon: Icons.add_circle_outline_rounded,
-                ),
+                recentDonations.isEmpty
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 20),
+                        child: Center(
+                          child: Text(
+                            'Belum ada aktivitas setoran.',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap:
+                            true, // PENTING: Supaya tidak error di dalam Column/SingleChildScrollView
+                        physics:
+                            const NeverScrollableScrollPhysics(), // Mempercayakan scroll pada parent widget
+                        itemCount: recentDonations.length,
+                        itemBuilder: (context, index) {
+                          final donation = recentDonations[index];
+
+                          // Format tanggal sederhana atau gunakan package intl jika diperlukan
+                          final dateStr = donation['createdAt'] ?? '-';
+
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            elevation: 0,
+                            color: colorScheme.surfaceVariant.withOpacity(0.3),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: colorScheme.primaryContainer,
+                                child: Icon(
+                                  Icons
+                                      .eco, // Ikon ramah lingkungan/setoran sampah
+                                  color: colorScheme.onPrimaryContainer,
+                                ),
+                              ),
+                              title: Text(
+                                'Setor Sampah #${donation['donation_id']}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              subtitle: Text(
+                                dateStr.toString().substring(
+                                  0,
+                                  10,
+                                ), // Mengambil YYYY-MM-DD saja
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              trailing: Text(
+                                '+ Rp ${donation['total_credit']}',
+                                style: const TextStyle(
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
               ],
             ),
           ),
@@ -290,7 +354,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ── WIDGET PEMBANTU UTK MEMBUAT STAT CARD ──────────────────────────────────
+  // ── WIDGET PEMBANTU UTK MEMBUAT STAT CARD
   Widget _buildStatCard(
     BuildContext context, {
     required String title,
@@ -304,9 +368,7 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.08),
-        ),
+        border: Border.all(color: theme.colorScheme.primary.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.02),
@@ -349,7 +411,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ── WIDGET PEMBANTU UTK LIST AKTIVITAS TERAKHIR ────────────────────────────
+  // ── WIDGET PEMBANTU UTK LIST AKTIVITAS TERAKHIR
   Widget _buildRecentTrackingItem(
     BuildContext context, {
     required String title,
@@ -366,9 +428,7 @@ class _HomePageState extends State<HomePage> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.06),
-        ),
+        border: Border.all(color: theme.colorScheme.primary.withOpacity(0.06)),
       ),
       child: Row(
         children: [
@@ -395,10 +455,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 4),
                 Text(
                   date,
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
             ),
@@ -416,7 +473,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ── WIDGET TOMBOL FEATURE UTAMA (AKSI CEPAT) ────────────────────────────────
+  // ── WIDGET TOMBOL FEATURE UTAMA (AKSI CEPAT)
   Widget _buildFeatureButton({
     required String title,
     required String subtitle,

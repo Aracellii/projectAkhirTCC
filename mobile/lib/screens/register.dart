@@ -35,6 +35,7 @@ class _RegisterPageState extends State<RegisterPage> {
           'username': _usernameController.text.trim(),
           'email': _emailController.text.trim(),
           'password': _passwordController.text,
+          'roles': 'user',
         }),
       );
 

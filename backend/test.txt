@@ -43,7 +43,7 @@ Auth Header (protected routes): Authorization: Bearer <JWT>
     "username": "user1",
     "email": "user1@mail.com",
     "password": "secret",
-    "source": "mobile"
+    "roles": "user"
   }
   Output (JSON):
   {
@@ -56,6 +56,7 @@ Auth Header (protected routes): Authorization: Bearer <JWT>
       "credit": 0
     }
   }
+  Notes: web sends roles="admin", mobile sends roles="user".
 
 - POST /api/v1/users/login
   Auth: none
@@ -304,10 +305,3 @@ Auth Header (protected routes): Authorization: Bearer <JWT>
     ]
   }
   Notes: rejects inactive or missing machine, invalid categories, or invalid product weights.
-
-Field Notes
-- user: user_id, username, email, roles, credit, createdAt, updatedAt
-- category: category_id, category_name, credit_per_kg, createdAt, updatedAt
-- product: product_id, donation_id, category_id, weight_kg, createdAt, updatedAt
-- machine: machine_id, name, address, city, latitude, longitude, is_active, createdAt, updatedAt
-- donation: donation_id, user_id, machine_id, total_credit, createdAt, updatedAt, products

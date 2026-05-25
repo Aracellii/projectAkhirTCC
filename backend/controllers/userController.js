@@ -19,9 +19,9 @@ const getAllUsers = async (req, res) => {
 };
 
 const createUser = async (req, res) => {
-  const { username, email, password, source } = req.body;
-  const normalizedSource = typeof source === "string" ? source.toLowerCase() : "";
-  const allowedSources = ["mobile", "web"];
+  const { username, email, password, roles } = req.body;
+  const normalizedRole = typeof roles === "string" ? roles.toLowerCase() : "user";
+  const allowedRoles = ["admin", "user"];
 
   const existingUser = await userModel.findByUsername(username);
   if (existingUser) {
@@ -33,14 +33,13 @@ const createUser = async (req, res) => {
     return res.status(400).json({ message: "Password is required" });
   }
 
-  if (!allowedSources.includes(normalizedSource)) {
-    return res.status(400).json({ message: "source must be 'mobile' or 'web'" });
+  if (!allowedRoles.includes(normalizedRole)) {
+    return res.status(400).json({ message: "roles must be 'admin' or 'user'" });
   }
 
   try {
     const hashed = await bcrypt.hash(password, 10);
-    const roles = normalizedSource === "web" ? "admin" : "user";
-    const newUser = await userModel.create({ username, email, password: hashed, roles });
+    const newUser = await userModel.create({ username, email, password: hashed, roles: normalizedRole });
     res.status(201).json({
       message: "User created successfully",
       data: {

@@ -31,9 +31,6 @@ class _HomePageState extends State<HomePage> {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
 
-      // DEBUG 1: Cek apakah tokennya ada atau null
-      debugPrint('===> TOKEN DI SHAREDPREFERENCES: $token');
-
       final res = await http.get(
         Uri.parse('$apiStoreBaseUrl/users/summary'), 
         headers: {
@@ -42,16 +39,8 @@ class _HomePageState extends State<HomePage> {
         },
       );
 
-      // DEBUG 2: Cek status code dan body asli dari server
-      debugPrint('===> HTTP STATUS CODE BACKEND: ${res.statusCode}');
-      debugPrint('===> RESPONSE BODY ASLI BACKEND: ${res.body}');
-
       if (res.statusCode == 200) {
         final Map<String, dynamic> responseBody = jsonDecode(res.body);
-        
-        // DEBUG 3: Cek isi data sebelum di-parse ke model
-        debugPrint('===> ISI DATA SEBELUM MODEL: ${responseBody['data']}');
-
         if (mounted) {
           setState(() {
             _summary = DashboardSummaryModel.fromJson(responseBody['data']);
@@ -60,10 +49,8 @@ class _HomePageState extends State<HomePage> {
       } else {
         debugPrint('Gagal memuat summary server. Status: ${res.statusCode}');
       }
-    } catch (e, stacktrace) {
-      // DEBUG 4: Ini yang akan membongkar kenapa aplikasi loading terus
-      debugPrint('❌ ERROR DETAIL: $e');
-      debugPrint('❌ STACKTRACE: $stacktrace');
+    } catch (e) {
+      debugPrint('Error mengambil data dashboard summary: $e');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

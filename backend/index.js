@@ -40,7 +40,7 @@ app.use("/api/v1", categoryRoutes);
 const port = process.env.PORT || 5000;
 
 const startServer = async () => {
-  await sequelize.sync({ alter: true });
+  await sequelize.sync();
   console.log("Database synced");
   app.listen(port, () => console.log(`Server running on port ${port}`));
 };

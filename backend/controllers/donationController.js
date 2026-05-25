@@ -19,6 +19,45 @@ const getMyDonations = async (req, res) => {
   }
 };
 
+const getProductsByUserId = async (req, res) => {
+  const rawUserId = Number(req.params.id);
+  if (!Number.isInteger(rawUserId)) {
+    return res.status(400).json({ message: "User ID tidak valid" });
+  }
+
+  if (req.user.roles !== "admin" && req.user.user_id !== rawUserId) {
+    return res.status(403).json({ message: "Akses ditolak" });
+  }
+
+  try {
+    const products = await Product.findAll({
+      include: [
+        {
+          model: Donation,
+          as: "donation",
+          where: { user_id: rawUserId },
+          attributes: [
+            "donation_id",
+            "user_id",
+            "machine_id",
+            "total_credit",
+            "createdAt",
+            "updatedAt",
+          ],
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.status(200).json(products);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Gagal memuat produk pengguna",
+      error: error.message,
+    });
+  }
+};
+
 const createDonation = async (req, res) => {
   const userId = req.user.user_id;
   const { machine_id, products } = req.body;
@@ -108,4 +147,5 @@ const createDonation = async (req, res) => {
 module.exports = {
   getMyDonations,
   createDonation,
+  getProductsByUserId,
 };

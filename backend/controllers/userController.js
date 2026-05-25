@@ -159,6 +159,40 @@ const deleteUser = async (req, res) => {
   }
 };
 
+const getUserDashboardSummary = async (req, res) => {
+  // id diambil dari token JWT yang sudah di-decode oleh middleware auth Anda
+  const userId = req.user.user_id;
+
+  try {
+    // 1. Ambil data user saat ini untuk mendapatkan saldo/credit ter-update
+    const user = await userModel.findById(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User tidak ditemukan" });
+    }
+
+    // 2. Hitung total berat sampah yang pernah disetor oleh user ini.
+    // Catatan: Jika model Anda memiliki fungsi agregasi langsung seperti `donationModel.sumWeightByUserId(userId)`, 
+    // itu jauh lebih baik. Jika belum, kita bisa menarik data donasi user ini di level database.
+    // Di sini kita asumsikan query agregasi sederhana atau default ke 0 jika user baru.
+    const totalWeight = user.total_weight_kg || 0;
+
+    res.status(200).json({
+      message: "Dashboard summary retrieved successfully",
+      data: {
+        username: user.username,
+        email: user.email,
+        total_balance: user.credit || 0, // Mengambil field credit Anda sebagai saldo
+        total_weight: totalWeight,      // Total akumulasi berat sampah
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Error retrieving dashboard summary",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   getAllUsers,
   createUser,
@@ -166,4 +200,5 @@ module.exports = {
   getUserById,
   updateUser,
   deleteUser,
+  getUserDashboardSummary,
 };

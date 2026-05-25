@@ -26,7 +26,7 @@ class _RegisterPageState extends State<RegisterPage> {
       _error = null;
     });
 
-    final url = Uri.parse(apiBaseUrl);
+    final url = Uri.parse(apiBaseUrl); // Silakan tambahkan '/register' jika endpointnya membutuhkannya seperti pada login
     try {
       final res = await http.post(
         url,
@@ -60,8 +60,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1117),
+      // Otomatis menggunakan warna background dari AppTheme (extraLightBlue)
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -71,7 +74,7 @@ class _RegisterPageState extends State<RegisterPage> {
               children: [
                 const SizedBox(height: 24),
 
-                // Back button
+                // Back button yang disesuaikan dengan tema terang
                 Align(
                   alignment: Alignment.centerLeft,
                   child: GestureDetector(
@@ -80,16 +83,23 @@ class _RegisterPageState extends State<RegisterPage> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1C1F2E),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF2A2D3E),
+                          color: colorScheme.primary.withOpacity(0.12),
                           width: 1.2,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white,
+                        color: colorScheme.primary,
                         size: 16,
                       ),
                     ),
@@ -98,22 +108,22 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 const SizedBox(height: 36),
 
-                // Logo
+                // Logo / Brand mengikuti warna tema utama
                 Center(
                   child: Container(
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6C63FF), Color(0xFF3ECFCF)],
+                      gradient: LinearGradient(
+                        colors: [colorScheme.primary, colorScheme.secondary],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(18),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF6C63FF).withOpacity(0.4),
-                          blurRadius: 24,
+                          color: colorScheme.primary.withOpacity(0.3),
+                          blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
                       ],
@@ -128,23 +138,23 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 const SizedBox(height: 28),
 
-                // Heading
-                const Text(
+                // Heading menggunakan teks kontras gelap
+                Text(
                   'Buat Akun Baru',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: colorScheme.primary,
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Daftarkan diri Anda untuk memulai',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Color(0xFF8A8FA8),
+                    color: Colors.grey[600],
                     fontSize: 14,
                     height: 1.5,
                   ),
@@ -152,7 +162,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 const SizedBox(height: 36),
 
-                // Error banner
+                // Error banner dinamis mengikuti warna error sistem
                 if (_error != null) ...[
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -160,25 +170,25 @@ class _RegisterPageState extends State<RegisterPage> {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF4D4D).withOpacity(0.12),
+                      color: colorScheme.error.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFFFF4D4D).withOpacity(0.3),
+                        color: colorScheme.error.withOpacity(0.3),
                       ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline_rounded,
-                          color: Color(0xFFFF6B6B),
+                          color: colorScheme.error,
                           size: 18,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             _error!,
-                            style: const TextStyle(
-                              color: Color(0xFFFF6B6B),
+                            style: TextStyle(
+                              color: colorScheme.error,
                               fontSize: 13,
                             ),
                           ),
@@ -189,12 +199,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 20),
                 ],
 
-                // Form
+                // Form Input (Memanfaatkan global inputDecorationTheme dari AppTheme)
                 Form(
                   key: _formKey,
                   child: Column(
                     children: [
-                      _buildInputField(
+                      TextModelField(
                         controller: _usernameController,
                         label: 'Username',
                         icon: Icons.person_outline_rounded,
@@ -203,7 +213,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             : null,
                       ),
                       const SizedBox(height: 16),
-                      _buildInputField(
+                      TextModelField(
                         controller: _emailController,
                         label: 'Email',
                         icon: Icons.mail_outline_rounded,
@@ -221,7 +231,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         },
                       ),
                       const SizedBox(height: 16),
-                      _buildInputField(
+                      TextModelField(
                         controller: _passwordController,
                         label: 'Password',
                         icon: Icons.lock_outline_rounded,
@@ -231,7 +241,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             _obscurePassword
                                 ? Icons.visibility_off_outlined
                                 : Icons.visibility_outlined,
-                            color: const Color(0xFF8A8FA8),
+                            color: colorScheme.primary.withOpacity(0.6),
                             size: 20,
                           ),
                           onPressed: () => setState(
@@ -252,34 +262,48 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 40),
 
-                // Terms notice
-                const SizedBox(height: 28),
-
-                // Register Button
-                _buildGradientButton(
-                  label: 'Daftar Sekarang',
-                  loading: _loading,
-                  onPressed: _register,
+                // Register Button menggunakan elevatedButtonTheme dari AppTheme
+                ElevatedButton(
+                  onPressed: _loading ? null : _register,
+                  child: _loading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Daftar Sekarang',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
 
                 const SizedBox(height: 28),
 
-                // Login link
+                // Tautan balik ke halaman masuk/login
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'Sudah punya akun? ',
-                      style: TextStyle(color: Color(0xFF8A8FA8), fontSize: 14),
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 14,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
-                      child: const Text(
+                      child: Text(
                         'Masuk',
                         style: TextStyle(
-                          color: Color(0xFF6C63FF),
+                          color: colorScheme.secondary,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -295,98 +319,41 @@ class _RegisterPageState extends State<RegisterPage> {
       ),
     );
   }
+}
 
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    bool obscureText = false,
-    Widget? suffixIcon,
-    TextInputType? keyboardType,
-    String? Function(String?)? validator,
-  }) {
+// Widget internal pembungkus TextField agar kode build di atas ringkas dan bersih
+class TextModelField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final bool obscureText;
+  final Widget? suffixIcon;
+  final TextInputType? keyboardType;
+  final String? Function(String?)? validator;
+
+  const TextModelField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.icon,
+    this.obscureText = false,
+    this.suffixIcon,
+    this.keyboardType,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
       validator: validator,
       keyboardType: keyboardType,
-      style: const TextStyle(color: Colors.white, fontSize: 15),
-      cursorColor: const Color(0xFF6C63FF),
+      style: const TextStyle(fontSize: 15), // Warna teks input mengikuti default tema terang (hitam/gelap)
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF8A8FA8), fontSize: 14),
-        floatingLabelStyle: const TextStyle(
-          color: Color(0xFF6C63FF),
-          fontSize: 13,
-        ),
-        prefixIcon: Icon(icon, color: const Color(0xFF8A8FA8), size: 20),
+        prefixIcon: Icon(icon, size: 20),
         suffixIcon: suffixIcon,
-        filled: true,
-        fillColor: const Color(0xFF1C1F2E),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 18,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF2A2D3E), width: 1.2),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF6C63FF), width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFFF4D4D), width: 1.2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFFF4D4D), width: 1.5),
-        ),
-        errorStyle: const TextStyle(color: Color(0xFFFF6B6B), fontSize: 12),
-      ),
-    );
-  }
-
-  Widget _buildGradientButton({
-    required String label,
-    required bool loading,
-    required VoidCallback onPressed,
-  }) {
-    return GestureDetector(
-      onTap: loading ? null : onPressed,
-      child: Container(
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6C63FF), Color(0xFF3ECFCF)],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6C63FF).withOpacity(0.35),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            loading ? 'Memproses...' : label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ),
       ),
     );
   }

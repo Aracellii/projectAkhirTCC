@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 const String _authApiPath = '/api/v1/users';
 const String _storeApiPath = '/api/v1';
-const String _lanIp = '192.168.1.12';
+const String _lanIp = '10.109.152.184';
 const int _apiPort = 5000;
 
 String get apiBaseUrl {

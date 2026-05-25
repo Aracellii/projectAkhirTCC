@@ -1,5 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../api_config.dart'; 
+import '../models/dashboard_summary_model.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -9,19 +13,49 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String? _username;
+  DashboardSummaryModel? _summary; 
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadUserData();
+    _fetchSummaryData();
   }
 
-  Future<void> _loadUserData() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _username = prefs.getString('username');
-    });
+  // ── RE-FETCH DATA LANGSUNG DARI ENDPOINT SUMMARY BACKEND ──────────────────
+  Future<void> _fetchSummaryData() async {
+    if (!mounted) return;
+    setState(() => _isLoading = true);
+    
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+
+      final res = await http.get(
+        Uri.parse('$apiStoreBaseUrl/users/summary'), 
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (res.statusCode == 200) {
+        final Map<String, dynamic> responseBody = jsonDecode(res.body);
+        if (mounted) {
+          setState(() {
+            _summary = DashboardSummaryModel.fromJson(responseBody['data']);
+          });
+        }
+      } else {
+        debugPrint('Gagal memuat summary server. Status: ${res.statusCode}');
+      }
+    } catch (e) {
+      debugPrint('Error mengambil data dashboard summary: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   Future<void> _logout() async {
@@ -32,28 +66,30 @@ class _HomePageState extends State<HomePage> {
   }
 
   String get _initials {
-    if (_username == null || _username!.isEmpty) return 'P';
-    return _username![0].toUpperCase();
+    if (_summary == null || _summary!.username.isEmpty) return 'U';
+    return _summary!.username[0].toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final displayName = _summary?.username ?? 'Lestari User';
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1117),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1C1F2E),
+        backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         titleSpacing: 20,
         title: Row(
           children: [
-            // Avatar with initials
             Container(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6C63FF), Color(0xFF3ECFCF)],
+                gradient: LinearGradient(
+                  colors: [colorScheme.primary, colorScheme.secondary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -61,7 +97,7 @@ class _HomePageState extends State<HomePage> {
               ),
               child: Center(
                 child: Text(
-                  _initials,
+                  _isLoading ? '...' : _initials,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -75,20 +111,20 @@ class _HomePageState extends State<HomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Halo,',
+                Text(
+                  'Selamat datang,',
                   style: TextStyle(
-                    color: Color(0xFF8A8FA8),
+                    color: Colors.grey[600],
                     fontSize: 11,
                     fontWeight: FontWeight.w400,
                     height: 1,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
-                  _username ?? 'Pengguna',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  displayName,
+                  style: TextStyle(
+                    color: colorScheme.primary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     height: 1,
@@ -102,18 +138,18 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: GestureDetector(
-              onTap: () => _logout(),
+              onTap: _logout,
               child: Container(
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2D3E),
+                  color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF3A3D4E), width: 1),
+                  border: Border.all(color: colorScheme.primary.withOpacity(0.15), width: 1),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.logout_rounded,
-                  color: Color(0xFF8A8FA8),
+                  color: colorScheme.primary,
                   size: 18,
                 ),
               ),
@@ -122,38 +158,265 @@ class _HomePageState extends State<HomePage> {
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(height: 1, color: const Color(0xFF2A2D3E)),
+          child: Container(
+            height: 1,
+            color: colorScheme.primary.withOpacity(0.1),
+          ),
         ),
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildFeatureButton(
-                title: 'Donasikan Barang',
-                subtitle: 'Tambah barang baru',
-                icon: Icons.inventory_2_rounded,
-                gradientColors: const [Color(0xFF6C63FF), Color(0xFF3ECFCF)],
-                onTap: () => Navigator.pushNamed(context, '/products'),
-              ),
-              const SizedBox(height: 16),
-              _buildFeatureButton(
-                title: 'Lacak Produk',
-                subtitle: 'Pantau status dan posisi produk',
-                icon: Icons.pin_drop_rounded,
-                gradientColors: const [Color(0xFFFF8A65), Color(0xFFFFB74D)],
-                onTap: () => Navigator.pushNamed(context, '/track-product'),
-              ),
-            ],
+      body: RefreshIndicator(
+        onRefresh: _fetchSummaryData,
+        color: colorScheme.primary,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(), 
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ----------------------------------------------------
+                // 1. STATISTIK UTAMA
+                // ----------------------------------------------------
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildStatCard(
+                        context,
+                        title: 'Total Setor',
+                        value: _isLoading || _summary == null 
+                            ? '...' 
+                            : '${_summary!.totalWeight.toStringAsFixed(1)} Kg',
+                        icon: Icons.delete_sweep_rounded,
+                        iconColor: colorScheme.secondary,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _buildStatCard(
+                        context,
+                        title: 'Saldo E-Wallet',
+                        value: _isLoading || _summary == null 
+                            ? '...' 
+                            : 'Rp ${_summary!.totalBalance}',
+                        icon: Icons.account_balance_wallet_rounded,
+                        iconColor: colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+
+                Text(
+                  'Aksi Cepat',
+                  style: TextStyle(
+                    color: colorScheme.primary,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // ----------------------------------------------------
+                // 2. TOMBOL AKSI SCANNINNG DAN LOKASI MESIN
+                // ----------------------------------------------------
+                _buildFeatureButton(
+                  title: 'Setoran Saya',
+                  subtitle: 'Sampah yang sudah Anda setor ke mesin',
+                  icon: Icons.inventory_2_rounded,
+                  gradientColors: [colorScheme.primary, const Color(0xFF4FB3F6)],
+                  onTap: () => Navigator.pushNamed(context, '/products'),
+                ),
+                const SizedBox(height: 16),
+                _buildFeatureButton(
+                  title: 'Cari Mesin Sampah',
+                  subtitle: 'Temukan lokasi drop-box terdekat dari Anda',
+                  icon: Icons.map_rounded,
+                  gradientColors: const [Color(0xFFFF8A65), Color(0xFFFFB74D)],
+                  onTap: () => Navigator.pushNamed(context, '/find-machine'),
+                ),
+                const SizedBox(height: 32),
+
+                // ----------------------------------------------------
+                // 3. RIWAYAT SETORAN SAMPAH TERAKHIR
+                // ----------------------------------------------------
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Aktivitas Terakhir',
+                      style: TextStyle(
+                        color: colorScheme.primary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.pushNamed(context, '/transactions'),
+                      child: Text(
+                        'Lihat Semua',
+                        style: TextStyle(
+                          color: colorScheme.secondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                _buildRecentTrackingItem(
+                  context,
+                  title: 'Botol Plastik PET (Mesin #04)',
+                  amount: '+Rp 4.500',
+                  date: 'Hari ini, 10:15',
+                  isEarning: true,
+                  icon: Icons.add_circle_outline_rounded,
+                ),
+                const SizedBox(height: 12),
+                _buildRecentTrackingItem(
+                  context,
+                  title: 'Kaleng Aluminium (Mesin #01)',
+                  amount: '+Rp 7.000',
+                  date: 'Kemarin, 16:45',
+                  isEarning: true,
+                  icon: Icons.add_circle_outline_rounded,
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  // ── WIDGET PEMBANTU UTK MEMBUAT STAT CARD ──────────────────────────────────
+  Widget _buildStatCard(
+    BuildContext context, {
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color iconColor,
+  }) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.08),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              color: theme.colorScheme.primary,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── WIDGET PEMBANTU UTK LIST AKTIVITAS TERAKHIR ────────────────────────────
+  Widget _buildRecentTrackingItem(
+    BuildContext context, {
+    required String title,
+    required String amount,
+    required String date,
+    required bool isEarning,
+    required IconData icon,
+  }) {
+    final theme = Theme.of(context);
+    final displayColor = isEarning ? Colors.green[600]! : Colors.red[600]!;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.06),
+        ),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: displayColor.withOpacity(0.1),
+            radius: 20,
+            child: Icon(icon, color: displayColor, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  date,
+                  style: TextStyle(
+                    color: Colors.grey[500],
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            amount,
+            style: TextStyle(
+              color: displayColor,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── WIDGET TOMBOL FEATURE UTAMA (AKSI CEPAT) ────────────────────────────────
   Widget _buildFeatureButton({
     required String title,
     required String subtitle,
@@ -178,9 +441,9 @@ class _HomePageState extends State<HomePage> {
             ),
             boxShadow: [
               BoxShadow(
-                color: gradientColors.first.withOpacity(0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: gradientColors.first.withOpacity(0.25),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
               ),
             ],
           ),

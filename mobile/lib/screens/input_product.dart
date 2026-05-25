@@ -95,7 +95,6 @@ class ProductCategory {
       );
 }
 
-// ── Halaman utama daftar produk ────────────────────────────────────────────
 
 class ProductListPage extends StatefulWidget {
   const ProductListPage({super.key});
@@ -172,7 +171,7 @@ class _ProductListPageState extends State<ProductListPage>
     try {
       final token = await _getToken();
       final res = await http.get(
-        Uri.parse('$apiStoreBaseUrl/categories'),
+        Uri.parse('$apiStoreBaseUrl/categories'),//endpoint kategori produk
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -190,7 +189,7 @@ class _ProductListPageState extends State<ProductListPage>
   Future<void> _fetchMachines() async {
     try {
       final res = await http.get(
-        Uri.parse('$apiStoreBaseUrl/machines'),
+        Uri.parse('$apiStoreBaseUrl/machines'),//endpoint daftar mesin
         headers: {'Content-Type': 'application/json'},
       );
       if (res.statusCode == 200) {

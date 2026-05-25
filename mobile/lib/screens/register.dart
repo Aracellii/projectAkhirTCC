@@ -254,7 +254,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 12),
 
                 // Terms notice
-                
                 const SizedBox(height: 28),
 
                 // Register Button

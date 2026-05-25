@@ -1,4 +1,6 @@
 const userModel = require("../models/userModels");
+const donationModel = require("../models/donationModels");
+const Product = require("../schema/Product");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
@@ -160,31 +162,44 @@ const deleteUser = async (req, res) => {
 };
 
 const getUserDashboardSummary = async (req, res) => {
-  // id diambil dari token JWT yang sudah di-decode oleh middleware auth Anda
-  const userId = req.user.user_id;
+  const userId = req.user ? req.user.user_id : null;
 
   try {
-    // 1. Ambil data user saat ini untuk mendapatkan saldo/credit ter-update
+
     const user = await userModel.findById(userId);
     if (!user) {
       return res.status(404).json({ message: "User tidak ditemukan" });
     }
+    let finalWeight = 0.0;
+    try {
 
-    // 2. Hitung total berat sampah yang pernah disetor oleh user ini.
-    // Catatan: Jika model Anda memiliki fungsi agregasi langsung seperti `donationModel.sumWeightByUserId(userId)`, 
-    // itu jauh lebih baik. Jika belum, kita bisa menarik data donasi user ini di level database.
-    // Di sini kita asumsikan query agregasi sederhana atau default ke 0 jika user baru.
-    const totalWeight = user.total_weight_kg || 0;
+      const donations = await donationModel.findAllByUser(userId);
+      if (donations && donations.length > 0) {
+        const donationIds = donations.map(d => d.donation_id);
+
+        const totalWeight = await Product.sum('weight_kg', {
+          where: {
+            donation_id: donationIds
+          }
+        });
+
+        finalWeight = totalWeight || 0.0;
+      }
+    } catch (err) {
+      console.error("Gagal menghitung total berat produk:", err.message);
+      finalWeight = 0.0; 
+    }
 
     res.status(200).json({
       message: "Dashboard summary retrieved successfully",
       data: {
         username: user.username,
         email: user.email,
-        total_balance: user.credit || 0, // Mengambil field credit Anda sebagai saldo
-        total_weight: totalWeight,      // Total akumulasi berat sampah
-      },
+        total_balance: parseInt(user.credit) || 0, 
+        total_weight: Number(finalWeight),
+      }
     });
+
   } catch (error) {
     res.status(500).json({
       message: "Error retrieving dashboard summary",

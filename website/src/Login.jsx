@@ -60,23 +60,7 @@ export default function Login() {
             <span className="login-logo-text">Waste</span>
           </div>
 
-          <div className="login-hero-text">
-            <h2>Selamat<br />Datang <em>Kembali</em></h2>
-            <div className="login-features">
-              <div className="login-feature">
-                <div className="login-feature-icon"></div>
-                Manajemen Lokasi Donasi
-              </div>
-              <div className="login-feature">
-                <div className="login-feature-icon"></div>
-                Kategori Produk & Kredit
-              </div>
-              <div className="login-feature">
-                <div className="login-feature-icon"></div>
-                Akses Aman & Terenkripsi
-              </div>
-            </div>
-          </div>
+          
         </div>
       </div>
 

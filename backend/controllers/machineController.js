@@ -1,7 +1,9 @@
-const path = require("path");
-const fs = require("fs/promises");
 const QRCode = require("qrcode");
+const { Storage } = require("@google-cloud/storage");
 const machineModel = require("../models/machineModels");
+
+const storage = new Storage();
+const BUCKET_NAME = "projectakhir";
 
 const buildMachinePayload = (input, fallback = {}) => ({
   name: input.name || fallback.name,
@@ -19,18 +21,22 @@ const buildQrPayload = (machine) => ({
 });
 
 const generateQrForMachine = async (machine) => {
-  const qrDir = path.join(__dirname, "..", "qr");
-  await fs.mkdir(qrDir, { recursive: true });
-
   const qrFilename = `machine_${machine.machine_id}.png`;
-  const qrFilePath = path.join(qrDir, qrFilename);
 
-  await QRCode.toFile(qrFilePath, JSON.stringify(buildQrPayload(machine)), {
+  const qrBuffer = await QRCode.toBuffer(JSON.stringify(buildQrPayload(machine)), {
     type: "png",
     errorCorrectionLevel: "M",
   });
 
-  return `qr/${qrFilename}`;
+  const file = storage.bucket(BUCKET_NAME).file(`qr/${qrFilename}`);
+  await file.save(qrBuffer, { contentType: "image/png" });
+
+  const [signedUrl] = await file.getSignedUrl({
+    action: "read",
+    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return signedUrl;
 };
 
 const getAllMachines = async (req, res) => {

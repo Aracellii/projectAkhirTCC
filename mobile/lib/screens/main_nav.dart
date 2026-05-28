@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'home.dart'; 
 import 'donation_form_page.dart'; 
+import 'profile_screen.dart';
 
 class MainNav extends StatefulWidget {
   const MainNav({super.key});
@@ -15,7 +16,7 @@ class _MainNavState extends State<MainNav> {
   // Daftar Halaman untuk Tab Navigasi
   final List<Widget> _pages = [
     const HomePage(),
-    const Center(child: Text('Halaman Profil (Placeholder)')),
+    const ProfileScreen(),
   ];
 
   @override

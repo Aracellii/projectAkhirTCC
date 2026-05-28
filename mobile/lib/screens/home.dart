@@ -75,13 +75,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('token');
-    await prefs.remove('username');
-    if (mounted) Navigator.pushReplacementNamed(context, '/');
-  }
-
   String get _initials {
     if (_summary == null || _summary!.username.isEmpty) return 'U';
     return _summary!.username[0].toUpperCase();
@@ -151,31 +144,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
         ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: GestureDetector(
-              onTap: _logout,
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: colorScheme.primary.withOpacity(0.15),
-                    width: 1,
-                  ),
-                ),
-                child: Icon(
-                  Icons.logout_rounded,
-                  color: colorScheme.primary,
-                  size: 18,
-                ),
-              ),
-            ),
-          ),
-        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
           child: Container(
@@ -245,14 +213,14 @@ class _HomePageState extends State<HomePage> {
                   ],
                   onTap: () => Navigator.pushNamed(context, '/products'),
                 ),
-                const SizedBox(height: 16),
-                _buildFeatureButton(
-                  title: 'Cari Mesin Sampah',
-                  subtitle: 'Temukan lokasi drop-box terdekat dari Anda',
-                  icon: Icons.map_rounded,
-                  gradientColors: const [Color(0xFFFF8A65), Color(0xFFFFB74D)],
-                  onTap: () => Navigator.pushNamed(context, '/find-machine'),
-                ),
+                // const SizedBox(height: 16),
+                // _buildFeatureButton(
+                //   title: 'Cari Mesin Sampah',
+                //   subtitle: 'Temukan lokasi drop-box terdekat dari Anda',
+                //   icon: Icons.map_rounded,
+                //   gradientColors: const [Color(0xFFFF8A65), Color(0xFFFFB74D)],
+                //   onTap: () => Navigator.pushNamed(context, '/find-machine'),
+                // ),
                 const SizedBox(height: 32),
                 // AKTIVITAS SETORAN TERAKHIR
                 Row(
@@ -403,68 +371,6 @@ class _HomePageState extends State<HomePage> {
             style: TextStyle(
               color: theme.colorScheme.primary,
               fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── WIDGET PEMBANTU UTK LIST AKTIVITAS TERAKHIR
-  Widget _buildRecentTrackingItem(
-    BuildContext context, {
-    required String title,
-    required String amount,
-    required String date,
-    required bool isEarning,
-    required IconData icon,
-  }) {
-    final theme = Theme.of(context);
-    final displayColor = isEarning ? Colors.green[600]! : Colors.red[600]!;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.primary.withOpacity(0.06)),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: displayColor.withOpacity(0.1),
-            radius: 20,
-            child: Icon(icon, color: displayColor, size: 20),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  date,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            amount,
-            style: TextStyle(
-              color: displayColor,
-              fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
           ),

@@ -5,13 +5,13 @@ import 'package:http/http.dart' as http;
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../api_config.dart';
-import 'product_list_page.dart'; // Digunakan untuk referensi model data jika diperlukan
+import 'product_list_page.dart'; 
 
 Future<String?> _getToken() async =>
     (await SharedPreferences.getInstance()).getString('token');
 
 class _DonationItem {
-  _DonationItem({this.categoryId}) : weightCtrl = TextEditingController();
+  _DonationItem() : weightCtrl = TextEditingController();
   int? categoryId;
   final TextEditingController weightCtrl;
   void dispose() => weightCtrl.dispose();

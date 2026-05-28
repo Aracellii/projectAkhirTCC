@@ -12,21 +12,23 @@ steps:
     args: ["push", "gcr.io/$PROJECT_ID/tcc-be-rest"]
 
   - name: "gcr.io/cloud-builders/gcloud"
-    args:
-      [
-        "run",
-        "deploy",
-        "be-rest",
-        "--image",
-        "gcr.io/$PROJECT_ID/tcc-be-rest",
-        "--timeout",
-        "1000s",
-        "--port",
-        "8080",
-        "--region",
-        "us-central1",
-        "--allow-unauthenticated",
-      ]
+  args:
+    [
+      "run",
+      "deploy",
+      "be-rest",
+      "--image",
+      "gcr.io/$PROJECT_ID/tcc-be-rest",
+      "--timeout",
+      "1000s",
+      "--port",
+      "8080",
+      "--region",
+      "us-central1",
+      "--allow-unauthenticated",
+      "--add-cloudsql-instances",
+      "project-2f55bf3f-92ce-4a13-9f3:us-central1:projectakhir"
+    ]
 
 options:
   logging: CLOUD_LOGGING_ONLY

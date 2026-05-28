@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { API_BASE_URL } from './apiConfig';
 import './AddProductCategory.css';
 
 export default function AddProductCategory({ onCategoryAdded, editingCategory, onCancelEdit }) {
   const [formData, setFormData] = useState({ category_name: '', credit_per_kg: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const API_BASE_URL = 'http://localhost:5000/api/v1';
   const isEditMode = Boolean(editingCategory?.category_id);
 
   useEffect(() => {

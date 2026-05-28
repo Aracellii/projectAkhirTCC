@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { API_BASE_URL } from './apiConfig';
 import './AddDonationLocation.css';
 
 export default function AddDonationLocation({ onLocationAdded, editingLocation, onCancelEdit }) {
@@ -7,7 +8,6 @@ export default function AddDonationLocation({ onLocationAdded, editingLocation, 
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const API_BASE_URL = 'http://localhost:5000/api/v1';
   const isEditMode = Boolean(editingLocation?.machine_id);
 
   useEffect(() => {

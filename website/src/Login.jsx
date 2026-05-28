@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { API_AUTH_BASE_URL } from './apiConfig';
 import './Login.css';
 
 export default function Login() {
@@ -7,7 +8,6 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const API_BASE_URL = 'http://localhost:5000/api/v1/users';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,7 +23,7 @@ export default function Login() {
     }
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE_URL}/login`, {
+      const response = await fetch(`${API_AUTH_BASE_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: formData.username, password: formData.password })

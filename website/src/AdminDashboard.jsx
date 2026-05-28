@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import AddDonationLocation from './AddDonationLocation';
 import AddProductCategory from './AddProductCategory';
+import { API_BASE_URL } from './apiConfig';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
@@ -10,8 +11,6 @@ export default function AdminDashboard() {
   const [editingLocation, setEditingLocation] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [loading, setLoading] = useState(false);
-  const API_BASE_URL = 'http://localhost:5000/api/v1';
-
   const username = localStorage.getItem('username') || 'Admin';
 
   const getAuthHeader = () => {

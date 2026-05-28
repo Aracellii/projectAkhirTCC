@@ -1,0 +1,15 @@
+runtime: nodejs20
+service: frontendproject
+
+automatic_scaling:
+  target_cpu_utilization: 0.65
+  min_instances: 0
+  max_instances: 1
+
+handlers:
+  - url: /assets
+    static_dir: dist/assets
+
+  - url: /(.*)
+    static_files: dist/index.html
+    upload: dist/index.html

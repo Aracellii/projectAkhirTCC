@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { API_AUTH_BASE_URL } from './apiConfig';
 import './Register.css';
 
 export default function Register() {
@@ -10,7 +11,6 @@ export default function Register() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
-  const API_BASE_URL = 'http://localhost:5000/api/v1/users';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -39,7 +39,7 @@ export default function Register() {
 
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE_URL}`, {
+      const response = await fetch(`${API_AUTH_BASE_URL}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

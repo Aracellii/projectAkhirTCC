@@ -76,7 +76,6 @@ export default function Register() {
             <h2>Bergabung<br /><em>Bersama</em> Kami</h2>
             <p>Daftar sebagai admin dan mulai kelola ekosistem daur ulang komunitas Anda.</p>
 
-           
           </div>
         </div>
       </div>

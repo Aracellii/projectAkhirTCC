@@ -60,7 +60,10 @@ export default function Login() {
             <span className="login-logo-text">Waste</span>
           </div>
 
-          
+          <div className="register-hero-text">
+            <h2>Bergabung<br /><em>Bersama</em> Kami</h2>
+            <p>Selamat Datang di Dashboard Admin</p>
+          </div>
         </div>
       </div>
 

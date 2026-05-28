@@ -61,7 +61,7 @@ export default function Login() {
           </div>
 
           <div className="register-hero-text">
-            <h2>Bergabung<br /><em>Bersama</em> Kami</h2>
+            <h2>Selamat<br /><em>Datang</em> Kembali</h2>
             <p>Selamat Datang di Dashboard Admin</p>
           </div>
         </div>

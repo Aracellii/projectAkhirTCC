@@ -4,7 +4,7 @@ steps:
     args: ["install"]
     dir: "website"
 
-  - name: "node:20"
+  - name: "node:22"
     entrypoint: "npm"
     args: ["run", "build"]
     dir: "website"

@@ -114,7 +114,6 @@ const deleteMachine = async (req, res) => {
   }
 };
 
-// Endpoint untuk serve QR image dari GCS
 const getQrMachine = async (req, res) => {
   const { id } = req.params;
   try {

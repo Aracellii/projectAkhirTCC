@@ -76,20 +76,7 @@ export default function Register() {
             <h2>Bergabung<br /><em>Bersama</em> Kami</h2>
             <p>Daftar sebagai admin dan mulai kelola ekosistem daur ulang komunitas Anda.</p>
 
-            <div className="register-steps">
-              <div className="register-step">
-                <div className="register-step-num">1</div>
-                <div className="register-step-text">Buat akun dengan email dan username Anda</div>
-              </div>
-              <div className="register-step">
-                <div className="register-step-num">2</div>
-                <div className="register-step-text">Login ke dashboard admin</div>
-              </div>
-              <div className="register-step">
-                <div className="register-step-num">3</div>
-                <div className="register-step-text">Kelola lokasi & kategori produk daur ulang</div>
-              </div>
-            </div>
+           
           </div>
         </div>
       </div>

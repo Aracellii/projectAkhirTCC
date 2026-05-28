@@ -31,7 +31,6 @@ const generateQrForMachine = async (machine) => {
   const file = storage.bucket(BUCKET_NAME).file(`qr/${qrFilename}`);
   await file.save(qrBuffer, { contentType: "image/png" });
 
-  // Kembalikan path saja, tanpa Signed URL
   return `qr/${qrFilename}`;
 };
 
@@ -130,6 +129,7 @@ const getQrMachine = async (req, res) => {
     res.status(500).json({ message: "Gagal mengambil QR", error: error.message });
   }
 };
+
 
 module.exports = {
   getAllMachines,

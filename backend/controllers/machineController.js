@@ -31,12 +31,8 @@ const generateQrForMachine = async (machine) => {
   const file = storage.bucket(BUCKET_NAME).file(`qr/${qrFilename}`);
   await file.save(qrBuffer, { contentType: "image/png" });
 
-  const [signedUrl] = await file.getSignedUrl({
-    action: "read",
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
-  });
-
-  return signedUrl;
+  // Kembalikan path saja, tanpa Signed URL
+  return `qr/${qrFilename}`;
 };
 
 const getAllMachines = async (req, res) => {
@@ -119,9 +115,26 @@ const deleteMachine = async (req, res) => {
   }
 };
 
+// Endpoint untuk serve QR image dari GCS
+const getQrMachine = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const file = storage.bucket(BUCKET_NAME).file(`qr/machine_${id}.png`);
+    const [exists] = await file.exists();
+    if (!exists) {
+      return res.status(404).json({ message: "QR tidak ditemukan" });
+    }
+    res.setHeader("Content-Type", "image/png");
+    file.createReadStream().pipe(res);
+  } catch (error) {
+    res.status(500).json({ message: "Gagal mengambil QR", error: error.message });
+  }
+};
+
 module.exports = {
   getAllMachines,
   createMachine,
   updateMachine,
   deleteMachine,
+  getQrMachine,
 };

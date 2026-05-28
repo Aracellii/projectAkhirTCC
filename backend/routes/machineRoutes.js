@@ -7,5 +7,5 @@ router.get("/machines", machineController.getAllMachines);
 router.post("/machines", verifyAdmin, machineController.createMachine);
 router.put("/machines/:id", verifyAdmin, machineController.updateMachine);
 router.delete("/machines/:id", verifyAdmin, machineController.deleteMachine);
-
+router.get("/:id/qr", getQrMachine);
 module.exports = router;

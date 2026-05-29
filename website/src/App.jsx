@@ -33,9 +33,9 @@ function Home() {
           <Link to="/login" className="btn-hero-primary">
             Masuk ke Dashboard →
           </Link>
-          <Link to="/register" className="btn-hero-secondary">
+          {/* <Link to="/register" className="btn-hero-secondary">
             Buat Akun Baru
-          </Link>
+          </Link> */}
         </div>
 
         {/* Stats */}

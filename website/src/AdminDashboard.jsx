@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AddDonationLocation from './AddDonationLocation';
 import AddProductCategory from './AddProductCategory';
+import UserManagement from './UserManagement';
 import { API_BASE_URL } from './apiConfig';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('donation-location');
   const [locations, setLocations] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -109,14 +112,23 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('roles');
+    localStorage.removeItem('username');
+    navigate('/login');
+  };
+
   const tabs = [
-    { id: 'donation-location', label: 'Lokasi Donasi'},
-    { id: 'product-category', label: 'Kategori Produk'},
+    { id: 'donation-location', label: 'Lokasi Donasi' },
+    { id: 'product-category', label: 'Kategori Produk' },
+    { id: 'user-management', label: 'User Management' },
   ];
 
   const pageInfo = {
     'donation-location': { title: 'Lokasi Donasi', subtitle: 'Kelola titik pengumpulan sampah dan drop point' },
     'product-category': { title: 'Kategori Produk', subtitle: 'Atur kategori produk daur ulang dan nilai kredit' },
+    'user-management': { title: 'User Management', subtitle: 'Kelola akun admin dan pengguna aplikasi' },
   };
 
   return (
@@ -138,7 +150,6 @@ export default function AdminDashboard() {
               className={`nav-item ${activeTab === tab.id ? 'active' : ''}`}
               onClick={() => setActiveTab(tab.id)}
             >
-              <span className="nav-item-icon">{tab.icon}</span>
               {tab.label}
             </button>
           ))}
@@ -149,7 +160,12 @@ export default function AdminDashboard() {
             <div className="sidebar-user-avatar">👤</div>
             <div className="sidebar-user-info">
               <span className="sidebar-user-name">{username}</span>
-              <span className="sidebar-user-role">Administrator</span>
+              <div className="sidebar-user-role-row">
+                <span className="sidebar-user-role">Administrator</span>
+                <button type="button" className="sidebar-logout-btn" onClick={handleLogout}>
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -314,6 +330,10 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === 'user-management' && (
+            <UserManagement />
           )}
         </main>
       </div>

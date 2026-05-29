@@ -130,7 +130,7 @@ export default function Login() {
           </form>
 
           <p className="form-footer-link">
-            Belum punya akun? <Link to="/register">Daftar sekarang</Link>
+            {/* Belum punya akun? <Link to="/register">Daftar sekarang</Link> */}
           </p>
         </div>
       </div>

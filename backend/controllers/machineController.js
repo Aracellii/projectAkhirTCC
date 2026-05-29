@@ -39,9 +39,7 @@ const generateQrForMachine = async (machine) => {
     contentType: "image/png",
   });
 
-  await file.makePublic();
-
-  return `https://storage.googleapis.com/${BUCKET_NAME}/qr/${qrFilename}`;
+  return `/api/v1/machines/${machine.machine_id}/qr`;
 };
 
 const getAllMachines = async (req, res) => {

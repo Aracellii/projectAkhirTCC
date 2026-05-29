@@ -23,15 +23,25 @@ const buildQrPayload = (machine) => ({
 const generateQrForMachine = async (machine) => {
   const qrFilename = `machine_${machine.machine_id}.png`;
 
-  const qrBuffer = await QRCode.toBuffer(JSON.stringify(buildQrPayload(machine)), {
-    type: "png",
-    errorCorrectionLevel: "M",
+  const qrBuffer = await QRCode.toBuffer(
+    JSON.stringify(buildQrPayload(machine)),
+    {
+      type: "png",
+      errorCorrectionLevel: "M",
+    }
+  );
+
+  const file = storage
+    .bucket(BUCKET_NAME)
+    .file(`qr/${qrFilename}`);
+
+  await file.save(qrBuffer, {
+    contentType: "image/png",
   });
 
-  const file = storage.bucket(BUCKET_NAME).file(`qr/${qrFilename}`);
-  await file.save(qrBuffer, { contentType: "image/png" });
+  await file.makePublic();
 
-  return `qr/${qrFilename}`;
+  return `https://storage.googleapis.com/${BUCKET_NAME}/qr/${qrFilename}`;
 };
 
 const getAllMachines = async (req, res) => {

@@ -40,9 +40,23 @@ class _LoginPageState extends State<LoginPage> {
       final body = jsonDecode(res.body);
       if (res.statusCode == 200) {
         final token = body['token'];
+        final dynamic userIdValue = body['user_id'];
+        final int? userId = userIdValue is int
+            ? userIdValue
+            : int.tryParse(userIdValue?.toString() ?? '');
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('token', token);
         await prefs.setString('username', _usernameController.text.trim());
+        await prefs.setString('currentUser', _usernameController.text.trim());
+        if (body['email'] != null) {
+          await prefs.setString('email', body['email'].toString());
+        }
+        if (body['roles'] != null) {
+          await prefs.setString('roles', body['roles'].toString());
+        }
+        if (userId != null) {
+          await prefs.setInt('user_id', userId);
+        }
         if (mounted) Navigator.pushReplacementNamed(context, '/home');
       } else {
         setState(() {
@@ -70,7 +84,8 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: SizedBox(
-            height: MediaQuery.of(context).size.height -
+            height:
+                MediaQuery.of(context).size.height -
                 MediaQuery.of(context).padding.top -
                 MediaQuery.of(context).padding.bottom,
             child: Padding(
@@ -230,10 +245,7 @@ class _LoginPageState extends State<LoginPage> {
                     children: [
                       Text(
                         'Belum punya akun? ',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                        ),
+                        style: TextStyle(color: Colors.grey[600], fontSize: 14),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.pushNamed(context, '/register'),
@@ -284,7 +296,7 @@ class TextModelField extends StatelessWidget {
       controller: controller,
       obscureText: obscureText,
       validator: validator,
-      style: const TextStyle(fontSize: 15), 
+      style: const TextStyle(fontSize: 15),
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon, size: 20),

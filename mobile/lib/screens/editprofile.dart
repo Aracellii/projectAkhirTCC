@@ -19,15 +19,58 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
 
   late TextEditingController _usernameController;
   late TextEditingController _emailController;
+  late TextEditingController _newPasswordController;
+  late TextEditingController _confirmPasswordController;
 
   bool _isLoading = false;
   String? _imagePath;
+  bool _obscureNewPassword = true;
+  bool _obscureConfirmPassword = true;
+
+  int? _readUserIdFromJwt(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length < 2) return null;
+      final payload = base64Url.normalize(parts[1]);
+      final decoded = utf8.decode(base64Url.decode(payload));
+      final data = jsonDecode(decoded);
+      final dynamic userIdValue = data['user_id'];
+      if (userIdValue is int) return userIdValue;
+      return int.tryParse(userIdValue?.toString() ?? '');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<int?> _getUserId(SharedPreferences prefs) async {
+    final int? storedId = prefs.getInt('user_id');
+    if (storedId != null) return storedId;
+
+    final String? storedIdString = prefs.getString('user_id');
+    final int? parsedId = int.tryParse(storedIdString ?? '');
+    if (parsedId != null) {
+      await prefs.setInt('user_id', parsedId);
+      return parsedId;
+    }
+
+    final token = prefs.getString('token');
+    if (token == null || token.isEmpty) return null;
+    final int? tokenId = _readUserIdFromJwt(token);
+    if (tokenId != null) {
+      await prefs.setInt('user_id', tokenId);
+      return tokenId;
+    }
+
+    return null;
+  }
 
   @override
   void initState() {
     super.initState();
     _usernameController = TextEditingController();
     _emailController = TextEditingController();
+    _newPasswordController = TextEditingController();
+    _confirmPasswordController = TextEditingController();
     _loadUserData();
   }
 
@@ -37,10 +80,10 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     // Ambil dari local dulu
     String? savedUsername = prefs.getString('username');
     String? savedEmail = prefs.getString('email');
-    int? userId = prefs.getInt('user_id');
+    final int? userId = await _getUserId(prefs);
 
     // Jika email kosong, coba ambil data terbaru dari server
-    if (savedEmail == null || savedEmail.isEmpty) {
+    if ((savedEmail == null || savedEmail.isEmpty) && userId != null) {
       try {
         final token = prefs.getString('token');
         final response = await http.get(
@@ -83,10 +126,11 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
-      final userId = prefs.getInt('user_id'); // Pastikan ini tidak null
+      final userId = await _getUserId(prefs);
 
-      if (userId == null)
-        throw Exception("User ID tidak ditemukan, silakan login ulang.");
+      if (userId == null) {
+        throw Exception('User ID tidak ditemukan, silakan login ulang.');
+      }
 
       final response = await http.put(
         Uri.parse('$apiStoreBaseUrl/users/$userId'),
@@ -109,6 +153,11 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
         await prefs.setString('username', updatedData['username']);
         await prefs.setString('email', updatedData['email']);
 
+        final newPassword = _newPasswordController.text.trim();
+        if (newPassword.isNotEmpty) {
+          await _changePassword(userId, token, newPassword);
+        }
+
         if (mounted) {
           Navigator.pop(context, true); // Kembali ke halaman sebelumnya
           ScaffoldMessenger.of(context).showSnackBar(
@@ -130,6 +179,31 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), backgroundColor: Colors.red),
+    );
+  }
+
+  Future<void> _changePassword(
+    int userId,
+    String? token,
+    String newPassword,
+  ) async {
+    final response = await http.put(
+      Uri.parse('$apiStoreBaseUrl/users/$userId/password'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'newPassword': newPassword}),
+    );
+
+    if (response.statusCode == 200) {
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
+      return;
+    }
+
+    throw Exception(
+      'Gagal ganti password: ${response.statusCode} - ${response.body}',
     );
   }
 
@@ -193,7 +267,66 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
               controller: _emailController,
               icon: Icons.email_outlined,
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 28),
+            _buildTextField(
+              label: 'Password Baru',
+              controller: _newPasswordController,
+              icon: Icons.lock_outline,
+              obscureText: _obscureNewPassword,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscureNewPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: _primaryColor,
+                  size: 20,
+                ),
+                onPressed: () =>
+                    setState(() => _obscureNewPassword = !_obscureNewPassword),
+              ),
+              validator: (value) {
+                final newPassword = value?.trim() ?? '';
+                final confirm = _confirmPasswordController.text.trim();
+                if (newPassword.isEmpty && confirm.isEmpty) return null;
+                if (newPassword.length < 6) {
+                  return 'Password minimal 6 karakter';
+                }
+                if (confirm.isNotEmpty && confirm != newPassword) {
+                  return 'Konfirmasi password tidak sama';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            _buildTextField(
+              label: 'Konfirmasi Password Baru',
+              controller: _confirmPasswordController,
+              icon: Icons.lock_outline,
+              obscureText: _obscureConfirmPassword,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscureConfirmPassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: _primaryColor,
+                  size: 20,
+                ),
+                onPressed: () => setState(
+                  () => _obscureConfirmPassword = !_obscureConfirmPassword,
+                ),
+              ),
+              validator: (value) {
+                final confirm = value?.trim() ?? '';
+                final newPassword = _newPasswordController.text.trim();
+                if (newPassword.isEmpty && confirm.isEmpty) return null;
+                if (confirm.isEmpty) return 'Konfirmasi password wajib diisi';
+                if (confirm != newPassword) {
+                  return 'Konfirmasi password tidak sama';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 32),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primaryColor,
@@ -218,6 +351,9 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
     required String label,
     required TextEditingController controller,
     required IconData icon,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    String? Function(String?)? validator,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,8 +369,11 @@ class _EditProfilScreenState extends State<EditProfilScreen> {
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
+          obscureText: obscureText,
+          validator: validator,
           decoration: InputDecoration(
             prefixIcon: Icon(icon, color: _primaryColor),
+            suffixIcon: suffixIcon,
             filled: true,
             fillColor: Colors.grey[50],
             border: OutlineInputBorder(

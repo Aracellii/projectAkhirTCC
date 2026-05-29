@@ -1,0 +1,75 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #f6efe5;
+  --surface: #ffffff;
+  --panel: #fdf8f2;
+  --text: #3a2f26;
+  --text-h: #1f1812;
+  --text-muted: #6c5c50;
+  --border: #eadfce;
+  --accent: #c14b2a;
+  --accent-soft: rgba(193, 75, 42, 0.12);
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, 0.12);
+  --shadow-soft:
+    rgba(31, 24, 18, 0.08) 0 18px 40px -24px,
+    rgba(31, 24, 18, 0.05) 0 8px 16px -10px;
+
+  --sans: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+  --heading: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+  --mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+
+  font: 18px/150% var(--sans);
+  letter-spacing: 0.2px;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #fdf7ee 0%, #f6efe5 55%);
+}
+
+#root {
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 100svh;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0;
+}
+
+h1 {
+  font-size: 48px;
+  letter-spacing: -1.2px;
+}
+
+h2 {
+  font-size: 24px;
+  letter-spacing: -0.3px;
+}
+
+p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  :root {
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 34px;
+  }
+}

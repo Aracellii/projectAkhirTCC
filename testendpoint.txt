@@ -1,357 +1,156 @@
-Base URL: http://localhost:5000/api/v1/users
+@baseUrl = http://localhost:8080/api/v1
+@token = isi_dengan_token_dari_login
 
-1. GET /api/v1/users
-	 Deskripsi: Ambil semua user
+### ========================================
+### USERS ENDPOINTS (/api/v1/users)
+### ========================================
 
-2. GET /api/v1/users/:id
-	 Deskripsi: Ambil user berdasarkan ID
+### 1. Get All Users
+GET {{baseUrl}}/users
 
-3. POST /api/v1/users
-	 Deskripsi: Buat user baru
-	 Body JSON:
-	 {
-		 "username": "john",
-		 "email": "john@example.com",
-		 "password": "password123"
-	 }
+### 2. Get User Dashboard Summary (Requires Token)
+GET {{baseUrl}}/users/summary
+Authorization: Bearer {{token}}
 
-4. POST /api/v1/users/register
-	 Deskripsi: Register user baru
-	 Body JSON:
-	 {
-		 "username": "admin",
-		 "email": "admin@example.com",
-		 "password": "password123"
-	 }
+### 3. Get User By ID
+GET {{baseUrl}}/users/1
 
-5. POST /api/v1/users/login
-	 Deskripsi: Login user
-	 Body JSON:
-	 {
-		 "username": "admin",
-		 "password": "password123"
-	 }
-
-6. PUT /api/v1/users/:id
-	 Deskripsi: Update user
-	 Body JSON:
-	 {
-		 "username": "john_updated",
-		 "email": "john.updated@example.com"
-	 }
-
-7. DELETE /api/v1/users/:id
-	 Deskripsi: Hapus user
-
-
-8. GET /api/v1/products
-	 Deskripsi: Ambil semua produk
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-9. POST /api/v1/products
-	 Deskripsi: Buat produk baru
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "category_id": 1,
-		 "name": "Botol Plastik",
-		 "description": "Botol bekas air mineral",
-		 "weight_kg": 2.5
-	 }
-
-10. PUT /api/v1/products/:id
-	 Deskripsi: Update produk
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "name": "Botol Plastik Update",
-		 "description": "Botol plastik bersih",
-		 "weight_kg": 3
-	 }
-
-11. DELETE /api/v1/products/:id
-	 Deskripsi: Hapus produk
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-5. GET /api/v1/categories
-	 Deskripsi: Ambil semua kategori
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-5.1 GET /api/v1/categories/:id
-	 Deskripsi: Ambil kategori berdasarkan ID
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-6. POST /api/v1/categories
-	 Deskripsi: Buat kategori baru
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "name": "Plastik",
-		 "credit_per_kg": 100
-	 }
-
-7. PUT /api/v1/categories/:id
-	 Deskripsi: Update kategori
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "name": "Plastik Update",
-		 "credit_per_kg": 120
-	 }
-
-8. DELETE /api/v1/categories/:id
-	 Deskripsi: Hapus kategori
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-
-DONATION LOCATION ENDPOINTS
-Base URL: http://localhost:5000/api/v1
-Header untuk endpoint admin: Authorization: Bearer <token_admin>
-
-1. GET /api/v1/donation-locations
-	 Deskripsi: Ambil semua lokasi donasi
-
-2. POST /api/v1/donation-locations
-	 Deskripsi: Buat lokasi donasi baru
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "name": "Drop Point Malioboro",
-		 "address": "Jl. Malioboro No.1",
-		 "city": "Yogyakarta",
-		 "latitude": -7.797,
-		 "longitude": 110.369,
-		 "is_active": true
-	 }
-
-3. PUT /api/v1/donation-locations/:id
-	 Deskripsi: Update lokasi donasi
-	 Header:
-	 Authorization: Bearer <token_admin>
-	 Body JSON:
-	 {
-		 "name": "Drop Point Malioboro Update",
-		 "address": "Jl. Malioboro No.1",
-		 "city": "Yogyakarta",
-		 "latitude": -7.798,
-		 "longitude": 110.37,
-		 "is_active": true
-	 }
-
-4. DELETE /api/v1/donation-locations/:id
-	 Deskripsi: Hapus lokasi donasi
-	 Header:
-	 Authorization: Bearer <token_admin>
-
-
-JSON TEST SCRIPT
-Gunakan token hasil login di bagian auth untuk endpoint yang membutuhkan Authorization.
+### 4. Create User / Register
+POST {{baseUrl}}/users
+Content-Type: application/json
 
 {
-	"base_url": "http://localhost:5000/api/v1",
-	"auth": {
-		"type": "Bearer",
-		"token_placeholder": "<token_admin>"
-	},
-	"requests": [
-		{
-			"name": "Get all users",
-			"method": "GET",
-			"endpoint": "/users"
-		},
-		{
-			"name": "Get user by id",
-			"method": "GET",
-			"endpoint": "/users/1"
-		},
-		{
-			"name": "Create user",
-			"method": "POST",
-			"endpoint": "/users",
-			"body": {
-				"username": "john",
-				"email": "john@example.com",
-				"password": "password123"
-			}
-		},
-		{
-			"name": "Register user",
-			"method": "POST",
-			"endpoint": "/users/register",
-			"body": {
-				"username": "admin",
-				"email": "admin@example.com",
-				"password": "password123"
-			}
-		},
-		{
-			"name": "Login user",
-			"method": "POST",
-			"endpoint": "/users/login",
-			"body": {
-				"username": "admin",
-				"password": "password123"
-			}
-		},
-		{
-			"name": "Update user",
-			"method": "PUT",
-			"endpoint": "/users/1",
-			"body": {
-				"username": "john_updated",
-				"email": "john.updated@example.com"
-			}
-		},
-		{
-			"name": "Delete user",
-			"method": "DELETE",
-			"endpoint": "/users/1"
-		},
-		{
-			"name": "Get all products",
-			"method": "GET",
-			"endpoint": "/products",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		},
-		{
-			"name": "Create product",
-			"method": "POST",
-			"endpoint": "/products",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"category_id": 1,
-				"name": "Botol Plastik",
-				"description": "Botol bekas air mineral",
-				"weight_kg": 2.5
-			}
-		},
-		{
-			"name": "Update product",
-			"method": "PUT",
-			"endpoint": "/products/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"name": "Botol Plastik Update",
-				"description": "Botol plastik bersih",
-				"weight_kg": 3
-			}
-		},
-		{
-			"name": "Delete product",
-			"method": "DELETE",
-			"endpoint": "/products/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		},
-		{
-			"name": "Get all categories",
-			"method": "GET",
-			"endpoint": "/categories",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		},
-		{
-			"name": "Get category by id",
-			"method": "GET",
-			"endpoint": "/categories/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		},
-		{
-			"name": "Create category",
-			"method": "POST",
-			"endpoint": "/categories",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"name": "Plastik",
-				"credit_per_kg": 100
-			}
-		},
-		{
-			"name": "Update category",
-			"method": "PUT",
-			"endpoint": "/categories/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"name": "Plastik Update",
-				"credit_per_kg": 120
-			}
-		},
-		{
-			"name": "Delete category",
-			"method": "DELETE",
-			"endpoint": "/categories/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		},
-		{
-			"name": "Get all donation locations",
-			"method": "GET",
-			"endpoint": "/donation-locations"
-		},
-		{
-			"name": "Create donation location",
-			"method": "POST",
-			"endpoint": "/donation-locations",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"name": "Drop Point Malioboro",
-				"address": "Jl. Malioboro No.1",
-				"city": "Yogyakarta",
-				"latitude": -7.797,
-				"longitude": 110.369,
-				"is_active": true
-			}
-		},
-		{
-			"name": "Update donation location",
-			"method": "PUT",
-			"endpoint": "/donation-locations/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			},
-			"body": {
-				"name": "Drop Point Malioboro Update",
-				"address": "Jl. Malioboro No.1",
-				"city": "Yogyakarta",
-				"latitude": -7.798,
-				"longitude": 110.37,
-				"is_active": true
-			}
-		},
-		{
-			"name": "Delete donation location",
-			"method": "DELETE",
-			"endpoint": "/donation-locations/1",
-			"headers": {
-				"Authorization": "Bearer <token_admin>"
-			}
-		}
-	]
+    "username": "johndoe",
+    "email": "johndoe@example.com",
+    "password": "password123",
+    "role": "user"
+}
+
+### 5. Login User
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+    "email": "johndoe@example.com",
+    "password": "password123"
+}
+
+### 6. Update User
+PUT {{baseUrl}}/users/1
+Content-Type: application/json
+
+{
+    "username": "johndoe_updated"
+}
+
+### 7. Delete User
+DELETE {{baseUrl}}/users/1
+
+### ========================================
+### MACHINES ENDPOINTS (/api/v1/machines)
+### ========================================
+
+### 1. Get All Machines
+GET {{baseUrl}}/machines
+
+### 2. Get Machine QR
+GET {{baseUrl}}/machines/1/qr
+
+### 3. Create Machine (Admin Only)
+POST {{baseUrl}}/machines
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "name": "Mesin Malioboro",
+    "address": "Jalan Malioboro No. 1",
+    "city": "Yogyakarta",
+    "latitude": -7.7925,
+    "longitude": 110.3658,
+    "is_active": true
+}
+
+### 4. Update Machine (Admin Only)
+PUT {{baseUrl}}/machines/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "is_active": false
+}
+
+### 5. Delete Machine (Admin Only)
+DELETE {{baseUrl}}/machines/1
+Authorization: Bearer {{token}}
+
+
+### ========================================
+### CATEGORIES ENDPOINTS (/api/v1/categories)
+### ========================================
+
+### 1. Get All Categories (Requires Token)
+GET {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+
+### 2. Get Category By ID (Requires Token)
+GET {{baseUrl}}/categories/1
+Authorization: Bearer {{token}}
+
+### 3. Create Category (Admin Only)
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "category_name": "Plastik",
+    "credit_per_kg": 100
+}
+
+### 4. Update Category (Admin Only)
+PUT {{baseUrl}}/categories/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "credit_per_kg": 150
+}
+
+### 5. Delete Category (Admin Only)
+DELETE {{baseUrl}}/categories/1
+Authorization: Bearer {{token}}
+
+
+### ========================================
+### DONATIONS ENDPOINTS (/api/v1/donations)
+### ========================================
+
+### 1. Get My Donations (Requires Token)
+GET {{baseUrl}}/donations
+Authorization: Bearer {{token}}
+
+### 2. Get Products By User ID (Requires Token)
+GET {{baseUrl}}/donations/products/user/1
+Authorization: Bearer {{token}}
+
+### 3. Get All Products (Requires Token)
+GET {{baseUrl}}/donations/products/
+Authorization: Bearer {{token}}
+
+### 4. Get Recent Donations (Requires Token)
+GET {{baseUrl}}/donations/recent
+Authorization: Bearer {{token}}
+
+### 5. Create Donation (Requires Token)
+POST {{baseUrl}}/donations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "machine_id": 1,
+    "products": [
+        {
+            "category_id": 1,
+            "weight_kg": 2.5
+        }
+    ]
 }

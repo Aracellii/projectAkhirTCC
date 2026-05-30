@@ -45,12 +45,18 @@ const startServer = async () => {
     await sequelize.sync();
     console.log("Database synced");
 
-    await logSequelize.sync();
-    console.log("Log database synced");
-
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+
+    logSequelize
+      .sync()
+      .then(() => {
+        console.log("Log database synced");
+      })
+      .catch((error) => {
+        console.error("Log database sync failed:", error);
+      });
   } catch (error) {
     console.error("Failed to start server:", error);
   }

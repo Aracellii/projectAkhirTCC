@@ -92,7 +92,11 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/categories
 Authorization: Bearer {{token}}
 
-### 2. Get Category By ID (Requires Token)
+### 2. Get Category Stats (Admin Only)
+GET {{baseUrl}}/categories/stats
+Authorization: Bearer {{token}}
+
+### 3. Get Category By ID (Requires Token)
 GET {{baseUrl}}/categories/1
 Authorization: Bearer {{token}}
 
@@ -115,7 +119,7 @@ Content-Type: application/json
     "credit_per_kg": 150
 }
 
-### 5. Delete Category (Admin Only)
+### 6. Delete Category (Admin Only)
 DELETE {{baseUrl}}/categories/1
 Authorization: Bearer {{token}}
 
@@ -154,3 +158,11 @@ Content-Type: application/json
         }
     ]
 }
+
+### ========================================
+### LOGS ENDPOINTS (/api/v1/logs)
+### ========================================
+
+### 1. Get All Scan Logs (Admin Only)
+GET {{baseUrl}}/logs
+Authorization: Bearer {{token}}

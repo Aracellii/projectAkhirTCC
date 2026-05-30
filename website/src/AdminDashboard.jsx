@@ -398,7 +398,7 @@ export default function AdminDashboard() {
                           navigate(`/machines/${e.target.value}/qr?from=admin`);
                         }
                       }}
-                      disabled={loading || locations.length === 0}
+                      disabled={loading || locations.filter(loc => loc.is_active).length === 0}
                       style={{
                         appearance: 'none',
                         borderRadius: '14px',
@@ -415,11 +415,11 @@ export default function AdminDashboard() {
                       <option value="">
                         {loading
                           ? 'Memuat daftar mesin...'
-                          : locations.length === 0
-                            ? 'Belum ada mesin'
+                          : locations.filter(loc => loc.is_active).length === 0
+                            ? 'Belum ada mesin aktif'
                             : '— Pilih mesin —'}
                       </option>
-                      {locations.map((loc) => (
+                      {locations.filter(loc => loc.is_active).map((loc) => (
                         <option key={loc.machine_id} value={loc.machine_id}>
                           {loc.name || `Mesin ${loc.machine_id}`}
                         </option>

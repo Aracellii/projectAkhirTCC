@@ -6,6 +6,7 @@ const userRoutes = require("./routes/userRoutes");
 const donationRoutes = require("./routes/donationRoutes");
 const machineRoutes = require("./routes/machineRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const logRoutes = require("./routes/logRoutes");
 
 // Inisialisasi Express dan Cors
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1", machineRoutes);
 app.use("/api/v1", donationRoutes);
 app.use("/api/v1", categoryRoutes);
+app.use("/api/v1", logRoutes);
 
 const PORT = process.env.PORT || 8080;
 

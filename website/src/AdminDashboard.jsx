@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'donation-location');
   const [locations, setLocations] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [scanLogs, setScanLogs] = useState([]);
   const [editingLocation, setEditingLocation] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -53,6 +54,20 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchScanLogs = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_BASE_URL}/logs`, { headers: getAuthHeader() });
+      if (!response.ok) throw new Error('Failed to fetch logs');
+      const data = await response.json();
+      setScanLogs(data);
+    } catch (error) {
+      console.error('Error fetching logs:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     // Update URL when tab changes so it persists on reload/back
     setSearchParams({ tab: activeTab }, { replace: true });
@@ -63,6 +78,8 @@ export default function AdminDashboard() {
     } else if (activeTab === 'product-category') {
       setEditingLocation(null);
       fetchCategories();
+    } else if (activeTab === 'scan-logs') {
+      fetchScanLogs();
     }
   }, [activeTab, setSearchParams]);
 
@@ -128,6 +145,7 @@ export default function AdminDashboard() {
     { id: 'product-category', label: 'Kategori Produk' },
     { id: 'user-management', label: 'User Management' },
     { id: 'machine-web', label: 'Machine Web' },
+    { id: 'scan-logs', label: 'Log Aktivitas' },
   ];
 
   const pageInfo = {
@@ -135,6 +153,7 @@ export default function AdminDashboard() {
     'product-category': { title: 'Kategori Produk', subtitle: 'Atur kategori produk daur ulang dan nilai kredit' },
     'user-management': { title: 'User Management', subtitle: 'Kelola akun admin dan pengguna aplikasi' },
     'machine-web': { title: 'Machine Web', subtitle: 'Pilih mesin dan tampilkan QR untuk setoran' },
+    'scan-logs': { title: 'Log Aktivitas', subtitle: '' },
   };
 
   return (
@@ -388,6 +407,54 @@ export default function AdminDashboard() {
                       ))}
                     </select>
                   </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'scan-logs' && (
+            <div className="content-grid" style={{ gridTemplateColumns: '1fr' }}>
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Semua Log</span>
+                  <span className="card-count">{scanLogs.length} logs</span>
+                </div>
+                <div className="card-body">
+                  {loading ? (
+                    <div className="loading-state">
+                      <div className="loading-spinner" />
+                      <span className="loading-text">Memuat data log...</span>
+                    </div>
+                  ) : scanLogs.length === 0 ? (
+                    <div className="empty-state">
+                      <p className="empty-title">Belum ada log</p>
+                    </div>
+                  ) : (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+                        <thead>
+                          <tr style={{ borderBottom: '2px solid var(--border)', color: 'var(--text-muted)' }}>
+                            <th style={{ padding: '12px' }}>ID Log</th>
+                            <th style={{ padding: '12px' }}>Waktu Scan</th>
+                            <th style={{ padding: '12px' }}>User ID</th>
+                            <th style={{ padding: '12px' }}>Machine ID</th>
+                            <th style={{ padding: '12px' }}>Donation ID</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {scanLogs.map(log => (
+                            <tr key={log.scan_log_id} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '12px', fontWeight: '500' }}>#{log.scan_log_id}</td>
+                              <td style={{ padding: '12px' }}>{new Date(log.scanned_at).toLocaleString('id-ID')}</td>
+                              <td style={{ padding: '12px' }}>{log.user_id || '-'}</td>
+                              <td style={{ padding: '12px' }}>{log.machine_id || '-'}</td>
+                              <td style={{ padding: '12px' }}>{log.donation_id || '-'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

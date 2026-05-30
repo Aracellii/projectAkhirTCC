@@ -3,6 +3,8 @@ import AdminDashboard from './AdminDashboard';
 import './App.css';
 import Login from './Login';
 import Register from './Register';
+import MachineWeb from './MachineWeb';
+import MachineQrOnly from './MachineQrOnly';
 
 function Home() {
   return (
@@ -33,9 +35,9 @@ function Home() {
           <Link to="/login" className="btn-hero-primary">
             Masuk ke Dashboard →
           </Link>
-          {/* <Link to="/register" className="btn-hero-secondary">
-            Buat Akun Baru
-          </Link> */}
+          <Link to="/machines" className="btn-hero-secondary">
+            Buka Machine QR
+          </Link>
         </div>
 
         {/* Stats */}
@@ -70,6 +72,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin" element={<ProtectedRoute element={<AdminDashboard />} />} />
+        <Route path="/machines" element={<MachineWeb />} />
+        <Route path="/machines/:id/qr" element={<MachineQrOnly />} />
       </Routes>
     </BrowserRouter>
   );

@@ -27,7 +27,7 @@ steps:
       "us-central1",
       "--allow-unauthenticated",
       "--add-cloudsql-instances",
-      "project-2f55bf3f-92ce-4a13-9f3:us-central1:projectakhir"
+      "project-2f55bf3f-92ce-4a13-9f3:asia-east1:projectakhir"
     ]
 
 options:

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import AddDonationLocation from './AddDonationLocation';
 import AddProductCategory from './AddProductCategory';
 import UserManagement from './UserManagement';
@@ -8,7 +8,8 @@ import './AdminDashboard.css';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('donation-location');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'donation-location');
   const [locations, setLocations] = useState([]);
   const [categories, setCategories] = useState([]);
   const [editingLocation, setEditingLocation] = useState(null);
@@ -53,14 +54,17 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (activeTab === 'donation-location') {
+    // Update URL when tab changes so it persists on reload/back
+    setSearchParams({ tab: activeTab }, { replace: true });
+
+    if (activeTab === 'donation-location' || activeTab === 'machine-web') {
       setEditingCategory(null);
       fetchDonationLocations();
     } else if (activeTab === 'product-category') {
       setEditingLocation(null);
       fetchCategories();
     }
-  }, [activeTab]);
+  }, [activeTab, setSearchParams]);
 
   const handleDeleteLocation = async (id) => {
     if (!window.confirm('Yakin ingin menghapus lokasi donasi ini?')) return;
@@ -123,12 +127,14 @@ export default function AdminDashboard() {
     { id: 'donation-location', label: 'Lokasi Donasi' },
     { id: 'product-category', label: 'Kategori Produk' },
     { id: 'user-management', label: 'User Management' },
+    { id: 'machine-web', label: 'Machine Web' },
   ];
 
   const pageInfo = {
     'donation-location': { title: 'Lokasi Donasi', subtitle: 'Kelola titik pengumpulan sampah dan drop point' },
     'product-category': { title: 'Kategori Produk', subtitle: 'Atur kategori produk daur ulang dan nilai kredit' },
     'user-management': { title: 'User Management', subtitle: 'Kelola akun admin dan pengguna aplikasi' },
+    'machine-web': { title: 'Machine Web', subtitle: 'Pilih mesin dan tampilkan QR untuk setoran' },
   };
 
   return (
@@ -334,6 +340,57 @@ export default function AdminDashboard() {
 
           {activeTab === 'user-management' && (
             <UserManagement />
+          )}
+
+          {activeTab === 'machine-web' && (
+            <div className="content-grid">
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Tampilkan QR Mesin</span>
+                </div>
+                <div className="card-body">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '400px' }}>
+                    <label htmlFor="machine-select" style={{ fontWeight: '600', color: 'var(--text-h)' }}>
+                      Pilih mesin
+                    </label>
+                    <select
+                      id="machine-select"
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          navigate(`/machines/${e.target.value}/qr?from=admin`);
+                        }
+                      }}
+                      disabled={loading || locations.length === 0}
+                      style={{
+                        appearance: 'none',
+                        borderRadius: '14px',
+                        border: '1px solid var(--border)',
+                        padding: '12px 16px',
+                        fontSize: '16px',
+                        fontFamily: 'var(--font-body)',
+                        background: 'var(--surface)',
+                        color: 'var(--text-h)',
+                        cursor: 'pointer',
+                        transition: 'border-color 0.2s, box-shadow 0.2s'
+                      }}
+                    >
+                      <option value="">
+                        {loading
+                          ? 'Memuat daftar mesin...'
+                          : locations.length === 0
+                            ? 'Belum ada mesin'
+                            : '— Pilih mesin —'}
+                      </option>
+                      {locations.map((loc) => (
+                        <option key={loc.machine_id} value={loc.machine_id}>
+                          {loc.name || `Mesin ${loc.machine_id}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
         </main>
       </div>

@@ -1,16 +1,13 @@
-const { Sequelize } = require("sequelize");
-require("dotenv").config();
-
 const logSequelize = new Sequelize(
   process.env.LOG_DB_NAME,
   process.env.LOG_DB_USER,
   process.env.LOG_DB_PASS,
   {
     dialect: "postgres",
-    host: process.env.LOG_DB_HOST,
-    port: Number(process.env.LOG_DB_PORT) || 5432,
+    host: `/cloudsql/${process.env.LOG_INSTANCE_CONNECTION_NAME}`,
+    dialectOptions: {
+      socketPath: `/cloudsql/${process.env.LOG_INSTANCE_CONNECTION_NAME}`,
+    },
     logging: false,
   }
 );
-
-module.exports = logSequelize;

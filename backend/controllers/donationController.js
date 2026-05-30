@@ -166,15 +166,13 @@ const createDonation = async (req, res) => {
       return fullDonation;
     });
 
-    try {
-      await ScanLog.create({
-        user_id: userId,
-        machine_id,
-        donation_id: result.donation_id,
-      });
-    } catch (logError) {
+    void ScanLog.create({
+      user_id: userId,
+      machine_id,
+      donation_id: result.donation_id,
+    }).catch((logError) => {
       console.error("Failed to write scan log:", logError.message);
-    }
+    });
 
     res.status(201).json(result);
   } catch (error) {

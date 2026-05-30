@@ -6,6 +6,7 @@ const Category = require("../schema/Category");
 const Machine = require("../schema/Machine");
 const User = require("../schema/User");
 const donationModel = require("../models/donationModels");
+const { get } = require("../routes/donationRoutes");
 
 const getMyDonations = async (req, res) => {
   try {
@@ -198,4 +199,5 @@ module.exports = {
   createDonation,
   getProductsByUserId,
   getRecentDonations,
+  getAllProducts,
 };

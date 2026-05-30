@@ -5,6 +5,7 @@ const Product = require("../schema/Product");
 const Category = require("../schema/Category");
 const Machine = require("../schema/Machine");
 const User = require("../schema/User");
+const ScanLog = require("../schema/ScanLog");
 const donationModel = require("../models/donationModels");
 const { get } = require("../routes/donationRoutes");
 
@@ -164,6 +165,16 @@ const createDonation = async (req, res) => {
 
       return fullDonation;
     });
+
+    try {
+      await ScanLog.create({
+        user_id: userId,
+        machine_id,
+        donation_id: result.donation_id,
+      });
+    } catch (logError) {
+      console.error("Failed to write scan log:", logError.message);
+    }
 
     res.status(201).json(result);
   } catch (error) {

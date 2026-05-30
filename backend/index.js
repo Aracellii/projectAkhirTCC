@@ -1,6 +1,7 @@
 // Import Package dan File
 const express = require("express");
 const sequelize = require("./config/database");
+const logSequelize = require("./config/logDatabase");
 const userRoutes = require("./routes/userRoutes");
 const donationRoutes = require("./routes/donationRoutes");
 const machineRoutes = require("./routes/machineRoutes");
@@ -23,6 +24,7 @@ require("./schema/Category");
 require("./schema/Product");
 require("./schema/Machine");
 require("./schema/Donation");
+require("./schema/ScanLog");
 
 const Donation = require("./schema/Donation");
 const Product = require("./schema/Product");
@@ -42,6 +44,9 @@ const startServer = async () => {
   try {
     await sequelize.sync();
     console.log("Database synced");
+
+    await logSequelize.sync();
+    console.log("Log database synced");
 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);

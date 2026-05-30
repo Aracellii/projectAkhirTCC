@@ -66,9 +66,12 @@ function App() {
   return (
     <div className="page">
       <header className="site-header">
+        <div className="nav-brand">
+          <div className="nav-logo" aria-hidden="true"></div>
+          <span className="nav-name">Waste</span>
+        </div>
         <p className="eyebrow">Machine Web</p>
         <h1>Pilih mesin dan tampilkan QR</h1>
-      
       </header>
 
       <main className="card">

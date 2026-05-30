@@ -1,24 +1,58 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap');
 
 :root {
-  --bg: #f6efe5;
-  --surface: #ffffff;
-  --panel: #fdf8f2;
-  --text: #3a2f26;
-  --text-h: #1f1812;
-  --text-muted: #6c5c50;
-  --border: #eadfce;
-  --accent: #c14b2a;
-  --accent-soft: rgba(193, 75, 42, 0.12);
-  --danger: #b42318;
-  --danger-soft: rgba(180, 35, 24, 0.12);
-  --shadow-soft:
-    rgba(31, 24, 18, 0.08) 0 18px 40px -24px,
-    rgba(31, 24, 18, 0.05) 0 8px 16px -10px;
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-200: #bbf7d0;
+  --green-400: #4ade80;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --green-700: #15803d;
+  --green-900: #14532d;
 
-  --sans: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
-  --heading: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
-  --mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+  --teal-400: #2dd4bf;
+  --teal-500: #14b8a6;
+  --teal-600: #0d9488;
+
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+
+  --primary: var(--green-600);
+  --primary-light: var(--green-500);
+  --primary-dark: var(--green-700);
+  --accent: var(--teal-500);
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --success: var(--green-500);
+
+  --bg: #ffffff;
+  --bg-subtle: var(--slate-50);
+  --bg-muted: var(--slate-100);
+  --border: var(--slate-200);
+  --border-strong: var(--slate-300);
+  --text: var(--slate-800);
+  --text-h: var(--slate-900);
+  --text-muted: var(--slate-500);
+
+  --surface: #ffffff;
+  --panel: var(--bg-subtle);
+  --accent-soft: rgba(20, 184, 166, 0.12);
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --shadow-soft:
+    rgba(15, 23, 42, 0.08) 0 18px 40px -24px,
+    rgba(15, 23, 42, 0.05) 0 8px 16px -10px;
+
+  --sans: 'Plus Jakarta Sans', sans-serif;
+  --heading: 'DM Serif Display', serif;
+  --mono: 'Plus Jakarta Sans', sans-serif;
 
   font: 18px/150% var(--sans);
   letter-spacing: 0.2px;
@@ -32,12 +66,11 @@
 
 body {
   margin: 0;
-  background: radial-gradient(circle at top, #fdf7ee 0%, #f6efe5 55%);
+  background: var(--bg-subtle);
 }
 
 #root {
-  max-width: 1200px;
-  margin: 0 auto;
+  width: 100%;
   min-height: 100svh;
   box-sizing: border-box;
 }

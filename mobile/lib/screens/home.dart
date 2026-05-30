@@ -289,7 +289,7 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                               title: Text(
-                                'Setor Sampah #${donation['donation_id']}',
+                                'Setor Sampah ${donation['donation_name'] ?? ''}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,

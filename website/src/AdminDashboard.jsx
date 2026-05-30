@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'donation-location');
   const [locations, setLocations] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoryStats, setCategoryStats] = useState([]);
   const [scanLogs, setScanLogs] = useState([]);
   const [editingLocation, setEditingLocation] = useState(null);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -68,6 +69,20 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchCategoryStats = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_BASE_URL}/categories/stats`, { headers: getAuthHeader() });
+      if (!response.ok) throw new Error('Failed to fetch category stats');
+      const data = await response.json();
+      setCategoryStats(data);
+    } catch (error) {
+      console.error('Error fetching category stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     // Update URL when tab changes so it persists on reload/back
     setSearchParams({ tab: activeTab }, { replace: true });
@@ -78,6 +93,8 @@ export default function AdminDashboard() {
     } else if (activeTab === 'product-category') {
       setEditingLocation(null);
       fetchCategories();
+    } else if (activeTab === 'category-stats') {
+      fetchCategoryStats();
     } else if (activeTab === 'scan-logs') {
       fetchScanLogs();
     }
@@ -143,6 +160,7 @@ export default function AdminDashboard() {
   const tabs = [
     { id: 'donation-location', label: 'Lokasi Donasi' },
     { id: 'product-category', label: 'Kategori Produk' },
+    { id: 'category-stats', label: 'Statistik Kategori' },
     { id: 'user-management', label: 'User Management' },
     { id: 'machine-web', label: 'Machine Web' },
     { id: 'scan-logs', label: 'Log Aktivitas' },
@@ -151,6 +169,7 @@ export default function AdminDashboard() {
   const pageInfo = {
     'donation-location': { title: 'Lokasi Donasi', subtitle: 'Kelola titik pengumpulan sampah dan drop point' },
     'product-category': { title: 'Kategori Produk', subtitle: 'Atur kategori produk daur ulang dan nilai kredit' },
+    'category-stats': { title: 'Statistik Kategori', subtitle: 'Total berat sumbangan per kategori sampah' },
     'user-management': { title: 'User Management', subtitle: 'Kelola akun admin dan pengguna aplikasi' },
     'machine-web': { title: 'Machine Web', subtitle: 'Pilih mesin dan tampilkan QR untuk setoran' },
     'scan-logs': { title: 'Log Aktivitas', subtitle: '' },
@@ -412,6 +431,60 @@ export default function AdminDashboard() {
             </div>
           )}
 
+          {activeTab === 'category-stats' && (
+            <div className="content-grid" style={{ gridTemplateColumns: '1fr' }}>
+              <div className="card">
+                <div className="card-header">
+                  <span className="card-title">Total Donasi (Kg) per Kategori</span>
+                  <span className="card-count">{categoryStats.length} kategori</span>
+                </div>
+                <div className="card-body">
+                  {loading ? (
+                    <div className="loading-state">
+                      <div className="loading-spinner" />
+                      <span className="loading-text">Memuat statistik...</span>
+                    </div>
+                  ) : categoryStats.length === 0 ? (
+                    <div className="empty-state">
+                      <p className="empty-title">Belum ada data</p>
+                    </div>
+                  ) : (
+                    <div style={{ overflowX: 'auto' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+                        <thead>
+                          <tr style={{ borderBottom: '2px solid var(--border)', color: 'var(--text-muted)' }}>
+                            <th style={{ padding: '12px' }}>Nama Kategori</th>
+                            <th style={{ padding: '12px' }}>Kredit per Kg</th>
+                            <th style={{ padding: '12px', textAlign: 'right' }}>Total Berat (Kg)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {categoryStats.map(stat => (
+                            <tr key={stat.category_id} style={{ borderBottom: '1px solid var(--border)' }}>
+                              <td style={{ padding: '12px', fontWeight: '500' }}>{stat.category_name}</td>
+                              <td style={{ padding: '12px' }}>{stat.credit_per_kg}</td>
+                              <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', color: 'var(--primary)' }}>
+                                {stat.total_kg} Kg
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td colSpan="2" style={{ padding: '12px', fontWeight: 'bold', textAlign: 'right' }}>Total Keseluruhan:</td>
+                            <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold' }}>
+                              {categoryStats.reduce((sum, item) => sum + item.total_kg, 0)} Kg
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'scan-logs' && (
             <div className="content-grid" style={{ gridTemplateColumns: '1fr' }}>
               <div className="card">
@@ -444,7 +517,7 @@ export default function AdminDashboard() {
                         <tbody>
                           {scanLogs.map(log => (
                             <tr key={log.scan_log_id} style={{ borderBottom: '1px solid var(--border)' }}>
-                              <td style={{ padding: '12px', fontWeight: '500' }}>#{log.scan_log_id}</td>
+                              <td style={{ padding: '12px', fontWeight: '500' }}>{log.scan_log_id}</td>
                               <td style={{ padding: '12px' }}>{new Date(log.scanned_at).toLocaleString('id-ID')}</td>
                               <td style={{ padding: '12px' }}>{log.user_id || '-'}</td>
                               <td style={{ padding: '12px' }}>{log.machine_id || '-'}</td>

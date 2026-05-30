@@ -1,4 +1,5 @@
 const Category = require("../schema/Category");
+const Product = require("../schema/Product");
 
 const getAllCategories = async (req, res) => {
   try {
@@ -6,6 +7,30 @@ const getAllCategories = async (req, res) => {
     res.status(200).json(categories);
   } catch (error) {
     res.status(500).json({ message: "Gagal memuat kategori" });
+  }
+};
+
+const getCategoryStats = async (req, res) => {
+  try {
+    const categories = await Category.findAll();
+    const products = await Product.findAll();
+
+    const stats = categories.map((cat) => {
+      const total_kg = products
+        .filter((p) => p.category_id === cat.category_id)
+        .reduce((sum, p) => sum + p.weight_kg, 0);
+
+      return {
+        category_id: cat.category_id,
+        category_name: cat.category_name,
+        credit_per_kg: cat.credit_per_kg,
+        total_kg: total_kg,
+      };
+    });
+
+    res.status(200).json(stats);
+  } catch (error) {
+    res.status(500).json({ message: "Gagal memuat statistik kategori", error: error.message });
   }
 };
 
@@ -100,4 +125,5 @@ module.exports = {
   createCategory,
   updateCategory,
   deleteCategory,
+  getCategoryStats,
 };

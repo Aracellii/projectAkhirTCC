@@ -58,6 +58,35 @@ const getProductsByUserId = async (req, res) => {
   }
 };
 
+const getAllProducts = async (req, res) => {
+  try {
+    const products = await Product.findAll({
+      include: [
+        {
+          model: Donation,
+          as: "donation",
+          attributes: [
+            "donation_id",
+            "user_id",
+            "machine_id",
+            "total_credit",
+            "createdAt",
+            "updatedAt",
+          ],
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.status(200).json(products);
+  } catch (error) {
+    return res.status(500).json({
+      message: "Gagal memuat produk pengguna",
+      error: error.message,
+    });
+  }
+}
+  
 const createDonation = async (req, res) => {
   const userId = req.user.user_id;
   const { machine_id, products } = req.body;

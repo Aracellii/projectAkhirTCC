@@ -1,9 +1,12 @@
 const QRCode = require("qrcode");
-const { Storage } = require("@google-cloud/storage");
+const fs = require("fs");
+const path = require("path");
 const machineModel = require("../models/machineModels");
 
-const storage = new Storage();
-const BUCKET_NAME = "projectakhir";
+const qrDirectory = path.join(__dirname, "../qr");
+if (!fs.existsSync(qrDirectory)) {
+  fs.mkdirSync(qrDirectory, { recursive: true });
+}
 
 const buildMachinePayload = (input, fallback = {}) => ({
   name: input.name || fallback.name,
@@ -22,6 +25,7 @@ const buildQrPayload = (machine) => ({
 
 const generateQrForMachine = async (machine) => {
   const qrFilename = `machine_${machine.machine_id}.png`;
+  const qrPath = path.join(qrDirectory, qrFilename);
 
   const qrBuffer = await QRCode.toBuffer(
     JSON.stringify(buildQrPayload(machine)),
@@ -31,13 +35,7 @@ const generateQrForMachine = async (machine) => {
     }
   );
 
-  const file = storage
-    .bucket(BUCKET_NAME)
-    .file(`qr/${qrFilename}`);
-
-  await file.save(qrBuffer, {
-    contentType: "image/png",
-  });
+  fs.writeFileSync(qrPath, qrBuffer);
 
   return `/api/v1/machines/${machine.machine_id}/qr`;
 };
@@ -125,13 +123,12 @@ const deleteMachine = async (req, res) => {
 const getQrMachine = async (req, res) => {
   const { id } = req.params;
   try {
-    const file = storage.bucket(BUCKET_NAME).file(`qr/machine_${id}.png`);
-    const [exists] = await file.exists();
-    if (!exists) {
+    const qrPath = path.join(qrDirectory, `machine_${id}.png`);
+    if (!fs.existsSync(qrPath)) {
       return res.status(404).json({ message: "QR tidak ditemukan" });
     }
     res.setHeader("Content-Type", "image/png");
-    file.createReadStream().pipe(res);
+    fs.createReadStream(qrPath).pipe(res);
   } catch (error) {
     res.status(500).json({ message: "Gagal mengambil QR", error: error.message });
   }

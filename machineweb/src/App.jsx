@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import './App.css'
 
 const API_BASE_URL =
-  'https://backendproject-195566729257.asia-east1.run.app/api/v1'
+  'http://localhost:8080/api/v1'
 
 function App() {
   const [machines, setMachines] = useState([])

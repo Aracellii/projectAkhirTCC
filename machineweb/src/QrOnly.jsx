@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 const API_BASE_URL =
-  'https://backendproject-195566729257.asia-east1.run.app/api/v1'
+  'http://localhost:8080/api/v1'
 
 function QrOnly() {
   const { id } = useParams()
